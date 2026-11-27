@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pesquisa & Posicionamento - FIXA MARCA | V4 Silva Anchieta & Co</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            white: '#FFFFFF',
+                            orange: '#FF7A00',
+                            dark: '#0D0D0D',
+                            red: '#E50914',
+                            scroll: '#1B3859'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: #1B3859;
+            border-radius: 6px;
+            border: 3px solid #f1f1f1;
+        }
+
+        /* Glassmorphism */
+        .glass-header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .glass-dark {
+            background: rgba(13, 13, 13, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Scroll Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Hero Slow Zoom */
+        @keyframes slowZoom {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.15); }
+        }
+        .bg-slow-zoom {
+            animation: slowZoom 20s ease-in-out infinite alternate;
+        }
+
+        /* Text Gradient */
+        .text-gradient {
+            background: linear-gradient(90deg, #FF7A00, #ffb366);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Shine Effect */
+        .btn-shine {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-shine::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%);
+            transform: skewX(-25deg);
+            animation: shine 3s infinite;
+        }
+        @keyframes shine {
+            0% { left: -100%; }
+            20% { left: 200%; }
+            100% { left: 200%; }
+        }
+
+        /* Blobs Dinâmicos */
+        .blob {
+            position: absolute;
+            filter: blur(80px);
+            z-index: 0;
+            opacity: 0.6;
+            animation: moveBlobs 10s infinite alternate ease-in-out;
+        }
+        .blob-1 { top: -10%; left: -10%; width: 400px; height: 400px; background: #FF7A00; }
+        .blob-2 { bottom: -10%; right: -10%; width: 500px; height: 500px; background: #E50914; animation-delay: 2s; }
+        
+        @keyframes moveBlobs {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, 50px) scale(1.1); }
+        }
+
+        /* Line Clamp & Read More */
+        .clamp-text {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .expanded {
+            -webkit-line-clamp: unset;
+        }
+
+        /* Gantt Chart Custom */
+        .gantt-row {
+            display: grid;
+            grid-template-columns: 200px 1fr 1fr 1fr 1fr;
+            gap: 10px;
+            align-items: center;
+        }
+        @media (max-width: 768px) {
+            .gantt-row { grid-template-columns: 1fr; }
+        }
+
+        /* Hover Styles Custom */
+        .hover-lift { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .hover-lift:hover { transform: translateY(-8px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
+
+        /* Tooltip */
+        .has-tooltip { position: relative; cursor: help; border-bottom: 1px dotted #FF7A00; }
+        .tooltip {
+            visibility: hidden; position: absolute; z-index: 50; bottom: 125%; left: 50%; transform: translateX(-50%);
+            background-color: #0D0D0D; color: #fff; text-align: center; padding: 8px 12px; border-radius: 6px;
+            font-size: 0.875rem; opacity: 0; transition: opacity 0.3s; width: max-content; max-width: 250px; white-space: normal;
+        }
+        .has-tooltip:hover .tooltip { visibility: visible; opacity: 1; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased overflow-x-hidden">
+
+    <!-- CABEÇALHO -->
+    <header id="main-header" class="fixed top-0 left-0 w-full z-50 transition-all duration-300 py-4 px-6 md:px-12 flex justify-between items-center bg-transparent">
+        <div class="flex-1"></div> <!-- Spacer -->
+        
+        <!-- Logo Cliente (Centro) -->
+        <div class="flex-1 flex justify-center">
+            <img src="https://i.imgur.com/aX7d5Bm.png" alt="Fixa Marca Logo" class="h-12 hover:scale-110 transition-transform duration-300 drop-shadow-md">
+        </div>
+        
+        <!-- Logo Agência (Direita) -->
+        <div class="flex-1 flex justify-end">
+            <img src="https://i.imgur.com/jmzaox0.png" alt="V4 Logo" class="h-10 hover:scale-110 transition-transform duration-300 drop-shadow-md brightness-0 invert">
+        </div>
+    </header>
+
+    <main>
+        <!-- Sessão 01: Hero -->
+        <section class="relative min-h-screen flex items-center justify-center overflow-hidden">
+            <div class="absolute inset-0 bg-brand-dark z-0">
+                <img src="https://images.unsplash.com/photo-1557804506-669a67965ba0?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80" alt="Background" class="w-full h-full object-cover opacity-20 bg-slow-zoom">
+            </div>
+            <div class="relative z-10 text-center px-4 max-w-4xl mx-auto reveal">
+                <h1 class="text-5xl md:text-7xl font-extrabold text-white mb-10 tracking-tight">
+                    Pesquisa de Mercado & <br> <span class="text-gradient">Posicionamento</span>
+                </h1>
+                <a href="#sumario" class="inline-block bg-brand-orange text-white font-bold py-4 px-8 rounded-full shadow-lg hover:bg-orange-600 transition-colors btn-shine hover-lift">
+                    Iniciar Apresentação <i class="fas fa-arrow-down ml-2"></i>
+                </a>
+            </div>
+        </section>
+
+        <!-- Sessão 02: Sumário -->
+        <section id="sumario" class="py-24 bg-white relative">
+            <div class="container mx-auto px-6 max-w-6xl">
+                <div class="text-center mb-16 reveal">
+                    <h2 class="text-sm font-bold tracking-widest text-brand-orange uppercase mb-2">Sessão 02</h2>
+                    <h3 class="text-3xl md:text-5xl font-extrabold text-brand-dark">SUMÁRIO</h3>
+                    <p class="text-gray-500 mt-4"><i class="far fa-clock mr-2"></i> Duração Estimada: 1h30min</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-10">
+                    <div class="bg-gray-50 p-10 rounded-2xl shadow-sm hover-lift border border-gray-100 reveal delay-100">
+                        <div class="w-14 h-14 bg-brand-orange rounded-xl flex items-center justify-center text-white text-2xl mb-6 shadow-lg shadow-orange-500/30">
+                            <i class="fas fa-search-dollar"></i>
+                        </div>
+                        <h4 class="text-2xl font-bold text-brand-dark mb-6">Pesquisa de Mercado</h4>
+                        <ul class="space-y-4 text-gray-600 font-medium">
+                            <li class="flex items-center"><i class="fas fa-check text-brand-orange mr-3"></i> Estudo dos seus concorrentes</li>
+                            <li class="flex items-center"><i class="fas fa-check text-brand-orange mr-3"></i> Mercados atuais e potenciais</li>
+                            <li class="flex items-center"><i class="fas fa-check text-brand-orange mr-3"></i> Público alvo mais assertivo</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-brand-dark p-10 rounded-2xl shadow-sm hover-lift reveal delay-200">
+                        <div class="w-14 h-14 bg-white rounded-xl flex items-center justify-center text-brand-dark text-2xl mb-6 shadow-lg">
+                            <i class="fas fa-crosshairs"></i>
+                        </div>
+                        <h4 class="text-2xl font-bold text-white mb-6">Posicionamento</h4>
+                        <ul class="space-y-4 text-gray-300 font-medium">
+                            <li class="flex items-center"><i class="fas fa-check text-brand-orange mr-3"></i> Comparação do produto no mercado</li>
+                            <li class="flex items-center"><i class="fas fa-check text-brand-orange mr-3"></i> Seus diferenciais competitivos</li>
+                            <li class="flex items-center"><i class="fas fa-check text-brand-orange mr-3"></i> Sua PUV (Proposta Única de Valor)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sessão 03: Seu Mercado -->
+        <section class="py-24 bg-gray-50 border-t border-gray-200 relative">
+            <div class="container mx-auto px-6 max-w-6xl">
+                <div class="mb-16 reveal">
+                    <h2 class="text-sm font-bold tracking-widest text-brand-orange uppercase mb-2">Sessão 03</h2>
+                    <h3 class="text-3xl md:text-5xl font-extrabold text-brand-dark">Seu mercado</h3>
+                </div>
+
+                <div class="bg-white p-8 md:p-12 rounded-3xl shadow-xl reveal mb-16 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-brand-orange opacity-10 rounded-bl-full"></div>
+                    
+                    <div class="grid md:grid-cols-2 gap-10 items-center relative z-10">
+                        <!-- Imagem 01 com Lightbox (Esquerda) -->
+                        <div class="rounded-xl overflow-hidden shadow-lg cursor-pointer hover:shadow-2xl transition-all group relative border border-gray-100 order-2 md:order-1" onclick="openModal('https://i.imgur.com/j0tCD5F.png')">
+                            <div class="absolute inset-0 bg-brand-dark/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10">
+                                <i class="fas fa-search-plus text-white text-4xl"></i>
+                            </div>
+                            <img src="https://i.imgur.com/j0tCD5F.png" alt="Mapa de Concorrentes" class="w-full object-cover max-h-[500px] group-hover:scale-105 transition-transform duration-700">
+                        </div>
+                        
+                        <!-- Texto (Direita) -->
+                        <div class="order-1 md:order-2">
+                            <p class="text-lg text-gray-700 leading-relaxed">
+                                O setor gráfico nacional acumula retração, enfrentando commoditização e forte pressão de preços de gráficas online. Em Piracicaba/SP, o mercado alcançável (<span class="has-tooltip font-bold text-brand-orange">SAM<span class="tooltip">Serviceable Available Market: Mercado útil disponível</span></span>) gira entre R$ 31 mi e R$ 62 mi/ano em 17.061 empresas, pulverizado entre 235 concorrentes locais mapeados no Google Maps.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <h4 class="text-2xl font-bold text-brand-dark mb-8 reveal">Submercados relacionados:</h4>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Submercado 1 -->
+                    <div class="bg-white p-6 rounded-2xl shadow hover-lift border border-gray-100 reveal">
+                        <div class="text-brand-orange text-3xl mb-4"><i class="fas fa-utensils"></i></div>
+                        <h5 class="font-bold text-lg text-brand-dark mb-2">Alimentação, Bares e Gastronomia</h5>
+                        <p class="text-sm text-gray-500 mb-4">(Restaurantes, Pizzarias, Lanchonetes, Docerias, Fábrica de Pães e Congelados)</p>
+                        <p class="text-gray-700 text-sm border-t pt-4">Cardápios, panfletos de delivery, adesivos e rótulos de embalagem, sacolas personalizadas, wind banners e renovação de fachadas em ACM.</p>
+                    </div>
+                    <!-- Submercado 2 -->
+                    <div class="bg-white p-6 rounded-2xl shadow hover-lift border border-gray-100 reveal delay-100">
+                        <div class="text-brand-orange text-3xl mb-4"><i class="fas fa-spa"></i></div>
+                        <h5 class="font-bold text-lg text-brand-dark mb-2">Estética, Beleza e Saúde</h5>
+                        <p class="text-sm text-gray-500 mb-4">(Clínicas Estéticas, Salões de Cabeleireiro, Óticas e Academias)</p>
+                        <p class="text-gray-700 text-sm border-t pt-4">Adesivos decorativos e de vitrine, sinalização interna, placas de ACM, cartões de visita e materiais promocionais impressos.</p>
+                    </div>
+                    <!-- Submercado 3 -->
+                    <div class="bg-white p-6 rounded-2xl shadow hover-lift border border-gray-100 reveal delay-200">
+                        <div class="text-brand-orange text-3xl mb-4"><i class="fas fa-industry"></i></div>
+                        <h5 class="font-bold text-lg text-brand-dark mb-2">Indústria, Distribuição e B2B Regional</h5>
+                        <p class="text-sm text-gray-500 mb-4">(Distribuidoras de Bebidas, Defensivos Agrícolas, Cestas Básicas e Fabricantes)</p>
+                        <p class="text-gray-700 text-sm border-t pt-4">Envelopamento e adesivação de frotas, rótulos de produtos, materiais para feiras e exposições (wind banners e backdrops), catálogos e brindes personalizados a laser.</p>
+                    </div>
+                    <!-- Submercado 4 -->
+                    <div class="bg-white p-6 rounded-2xl shadow hover-lift border border-gray-100 reveal">
+                        <div class="text-brand-orange text-3xl mb-4"><i class="fas fa-landmark"></i></div>
+                        <h5 class="font-bold text-lg text-brand-dark mb-2">Institucional, ONGs e Serviços</h5>
+                        <p class="text-sm text-gray-500 mb-4">(Igrejas, Escolas de Futebol, Proteção Veicular e Serviços Públicos)</p>
+                        <p class="text-gray-700 text-sm border-t pt-4">Banners, faixas promocionais, placas indicativas/decorativas e itens personalizados gravados a laser (canetas, copos, canecas e chaveiros).</p>
+                    </div>
+                    <!-- Submercado 5 -->
+                    <div class="bg-white p-6 rounded-2xl shadow hover-lift border border-gray-100 reveal delay-100">
+                        <div class="text-brand-orange text-3xl mb-4"><i class="fas fa-bullhorn"></i></div>
+                        <h5 class="font-bold text-lg text-brand-dark mb-2">Revenda de Impressos e Agências</h5>
+                        <p class="text-sm text-gray-500 mb-4">(Canais de Parceria B2B)</p>
+                        <p class="text-gray-700 text-sm border-t pt-4">Produção terceirizada de impressos gráficos, adesivação de grande formato e serviços de instalação de placas e fachadas.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sessão 04: Tamanho de Mercado (Infográfico TAM/SAM/SOM) -->
+        <section class="py-24 bg-brand-dark text-white relative overflow-hidden">
+            <!-- Blobs BG -->
+            <div class="blob blob-1"></div>
+            <div class="blob blob-2"></div>
+            
+            <div class="container mx-auto px-6 max-w-6xl relative z-10">
+                <div class="text-center mb-16 reveal">
+                    <h2 class="text-sm font-bold tracking-widest text-brand-orange uppercase mb-2">Sessão 04</h2>
+                    <h3 class="text-3xl md:text-5xl font-extrabold mb-4">Definição do Tamanho de Mercado</h3>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-16 items-center">
+                    <!-- Infográfico CSS -->
+                    <div class="reveal">
+                        <div class="relative w-full max-w-[350px] mx-auto aspect-square hover:scale-105 transition-transform duration-500">
+                            <!-- TAM -->
+                            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full rounded-full bg-[#fce8e8] border-2 border-[#fca5a5] flex flex-col items-center justify-start pt-[12%] z-10 has-tooltip">
+                                <h4 class="font-black text-2xl text-red-900 mt-2">TAM</h4>
+                                <span class="tooltip bg-white text-brand-dark border border-gray-200 shadow-xl">Mercado Total: Indústria gráfica no Brasil. Visto em Abigraf-RS</span>
+                            </div>
+                            <!-- SAM -->
+                            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[66%] h-[66%] rounded-full bg-[#f8b4b4] border-2 border-[#ef4444] flex flex-col items-center justify-start pt-[14%] z-20 has-tooltip">
+                                <h4 class="font-black text-xl text-red-900 mt-2">SAM</h4>
+                                <span class="tooltip bg-white text-brand-dark border border-gray-200 shadow-xl">Mercado Endereçável: Estado de SP (27,3% do TAM). Visto em Abigraf</span>
+                            </div>
+                            <!-- SOM -->
+                            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[35%] h-[35%] rounded-full bg-[#e50914] flex flex-col items-center justify-center text-white z-30 has-tooltip">
+                                <h4 class="font-black text-lg text-white">SOM</h4>
+                                <span class="tooltip bg-brand-dark text-white border border-brand-orange shadow-xl">Mercado Alcançável (1% do SAM local em 12 meses).</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dados Detalhados -->
+                    <div class="space-y-6 reveal delay-200">
+                        <div class="glass-dark p-6 rounded-2xl">
+                            <h4 class="text-xl font-bold flex items-center"><span class="text-gray-400 w-16 text-sm">TAM</span> Mercado total</h4>
+                            <p class="text-3xl font-black text-white my-2">R$ 6,8 bi/ano</p>
+                            <p class="text-sm text-gray-400">indústria gráfica no Brasil. Tudo o que se vende na sua categoria no Brasil. Visto em Abigraf-RS</p>
+                        </div>
+                        <div class="glass-dark p-6 rounded-2xl border-l-4 border-brand-orange">
+                            <h4 class="text-xl font-bold flex items-center"><span class="text-brand-orange w-16 text-sm">SAM</span> Mercado que você atende</h4>
+                            <p class="text-3xl font-black text-brand-orange my-2">R$ 1,9 bi/ano</p>
+                            <p class="text-sm text-gray-400">mercado paulista do setor. A parte que passa pelo canal e pelo público em que você atua. Estimado: 27,3% do TAM (estado de SP) — São Paulo concentra 27,3% das empresas gráficas do país e tende a concentrar a maior fatia da demanda. Visto em Abigraf</p>
+                        </div>
+                        <div class="bg-white text-brand-dark p-6 rounded-2xl shadow-xl">
+                            <h4 class="text-xl font-bold flex items-center"><span class="text-brand-dark w-16 text-sm">SOM</span> Mercado para conquistar</h4>
+                            <p class="text-3xl font-black text-brand-dark my-2">R$ 18,6 mi/ano</p>
+                            <p class="text-sm text-gray-600">operação local B2B. O que é realista conquistar nos próximos 12 meses. Estimado: 1% do SAM (base local atendível) — Operação comercial por WhatsApp, telefone e reunião tende a capturar fatia pequena do mercado paulista em 12 meses. Visto em Abigraf</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-16 bg-brand-orange text-white p-8 rounded-2xl text-center shadow-2xl reveal">
+                    <p class="text-xl md:text-2xl font-medium">Você fatura <strong>R$ 780 mil por ano.</strong></p>
+                    <p class="text-lg mt-2">Para atingir a meta de <strong>R$ 1,2 milhões ano</strong> representa — <strong>R$ 1,92 milhão (6% do SOM)</strong></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sessão 05: SWOT -->
+        <section class="py-24 bg-white relative">
+            <div class="container mx-auto px-6 max-w-7xl">
+                <div class="text-center mb-16 reveal">
+                    <h2 class="text-sm font-bold tracking-widest text-brand-orange uppercase mb-2">Sessão 05</h2>
+                    <h3 class="text-3xl md:text-5xl font-extrabold text-brand-dark mb-4">Onde você pode crescer</h3>
+                    <p class="text-gray-600 max-w-2xl mx-auto text-xl font-bold">SWOT</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Forças -->
+                    <div class="bg-green-50 rounded-2xl p-8 border border-green-100 hover-lift reveal">
+                        <div class="flex items-center justify-between mb-6 border-b border-green-200 pb-4">
+                            <h4 class="text-2xl font-bold text-green-800 flex items-center"><i class="fas fa-arrow-up text-green-600 mr-3"></i> Forças</h4>
+                            <span class="bg-green-200 text-green-800 font-bold px-3 py-1 rounded-full text-sm">2 Itens</span>
+                        </div>
+                        <p class="text-sm text-green-700 font-semibold mb-6">O que já joga a seu favor.</p>
+                        <div class="space-y-4">
+                            <div class="swot-item text-gray-700 text-sm">
+                                <p><strong>Prova social local muito forte:</strong> 4,8 estrelas e 512 avaliações no Google Reviews, com volume muito acima de concorrentes comparáveis exibidos na mesma busca, o que fortalece <span class="has-tooltip text-brand-orange">CTR<span class="tooltip">Click-Through Rate: Taxa de clique</span></span>, confiança inicial e decisão.</p>
+                            </div>
+                            <div class="swot-item text-gray-700 text-sm">
+                                <p><strong>Retenção acima da referência setorial:</strong> clientes compram em média 6 vezes por ano, contra referência de 3, sinalizando potencial de <span class="has-tooltip text-brand-orange">LTV<span class="tooltip">Lifetime Value: Valor do cliente ao longo do tempo</span></span> elevado e base com oportunidade de expansão via relacionamento.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fraquezas -->
+                    <div class="bg-red-50 rounded-2xl p-8 border border-red-100 hover-lift reveal delay-100">
+                        <div class="flex items-center justify-between mb-6 border-b border-red-200 pb-4">
+                            <h4 class="text-2xl font-bold text-red-800 flex items-center"><i class="fas fa-arrow-down text-red-600 mr-3"></i> Fraquezas</h4>
+                            <span class="bg-red-200 text-red-800 font-bold px-3 py-1 rounded-full text-sm">3 Itens</span>
+                        </div>
+                        <p class="text-sm text-red-700 font-semibold mb-6">O que te segura hoje.</p>
+                        <div class="space-y-4">
+                            <div class="swot-item text-gray-700 text-sm">
+                                <p><strong>O principal gargalo está em Exposição:</strong> com faturamento atual entre R$ 30 mil e R$ 100 mil por mês e meta de R$ 97,5 mil, o diagnóstico aponta falta de volume previsível no topo do funil para sustentar crescimento.</p>
+                            </div>
+                            <div class="swot-item text-gray-700 text-sm">
+                                <p><strong>Baixa visibilidade da máquina digital própria:</strong> não houve dados utilizáveis de site, Instagram, Meta Ads ou outros ativos, o que impede validar proposta de valor, frequência de conteúdo, CTAs, automações e estrutura de captura.</p>
+                            </div>
+                            <div class="swot-item text-gray-700 text-sm">
+                                <p><strong>Ausência pública de mecanismos visíveis de recorrência e reativação:</strong> apesar do bom potencial de recompra, o que pode significar retenção mais dependente de relacionamento operacional do que de estratégia estruturada de marketing.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Oportunidades -->
+                    <div class="bg-blue-50 rounded-2xl p-8 border border-blue-100 hover-lift reveal">
+                        <div class="flex items-center justify-between mb-6 border-b border-blue-200 pb-4">
+                            <h4 class="text-2xl font-bold text-blue-800 flex items-center"><i class="fas fa-lightbulb text-blue-600 mr-3"></i> Oportunidades</h4>
+                            <span class="bg-blue-200 text-blue-800 font-bold px-3 py-1 rounded-full text-sm">6 Itens</span>
+                        </div>
+                        <p class="text-sm text-blue-700 font-semibold mb-6">O que você pode aproveitar.</p>
+                        <div class="space-y-4">
+                            <div class="swot-item text-gray-700 text-sm">
+                                <p><strong>Transformar a reputação do Google em aquisição ativa:</strong> usar as 512 avaliações e a nota 4,8 em anúncios, landing pages, propostas e criativos de WhatsApp para aumentar a entrada no topo do funil, que foi apontado como principal trava para alcançar a meta de R$ 97,5 mil.</p>
+                            </div>
+                            <div class="swot-item text-gray-700 text-sm">
+                                <p><strong>Estruturar presença digital própria voltada à conversão:</strong> criar um site enxuto ou landing pages por serviço com <span class="has-tooltip text-brand-orange">CTA<span class="tooltip">Call to Action: Chamada para ação</span></span> de orçamento, portfólio visual, provas sociais e briefing rápido para reduzir a dependência do contato manual e capturar demanda além do Maps.</p>
+                            </div>
+                            <div class="swot-item text-gray-700 text-sm">
+                                <p><strong>Separar a comunicação por vertical de serviço:</strong> páginas, campanhas e argumentos específicos para fachada, painéis, comunicação visual corporativa e materiais gráficos podem elevar a qualificação já boa de 7,5 em 10 e reduzir desperdício com leads de baixo fit.</p>
+                            </div>
+                            <div class="swot-item text-gray-700 text-sm">
+                                <p><strong>Implementar mídia paga local e campanhas de intenção:</strong> Google Ads para termos de alta procura e remarketing podem atacar diretamente a fraqueza de exposição, levando mais pessoas ao funil onde compromisso (8,5 em 10) e decisão (3,5 em 10) já performam bem.</p>
+                            </div>
+                            <div class="swot-item text-gray-700 text-sm">
+                                <p><strong>Criar rotina de CRM e automação para recompra:</strong> como a base compra 6 vezes por ano, campanhas de reativação, calendário promocional B2B e ofertas sazonais podem ampliar frequência, ticket e previsibilidade de receita.</p>
+                            </div>
+                            <div class="swot-item text-gray-700 text-sm">
+                                <p><strong>Padronizar atendimento comercial digital no WhatsApp:</strong> fluxos de triagem, coleta de briefing e resposta por segmento podem acelerar orçamento, melhorar experiência e aproveitar melhor a demanda já gerada pela busca local.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ameaças -->
+                    <div class="bg-orange-50 rounded-2xl p-8 border border-orange-100 hover-lift reveal delay-100">
+                        <div class="flex items-center justify-between mb-6 border-b border-orange-200 pb-4">
+                            <h4 class="text-2xl font-bold text-orange-800 flex items-center"><i class="fas fa-exclamation-triangle text-orange-600 mr-3"></i> Ameaças</h4>
+                            <span class="bg-orange-200 text-orange-800 font-bold px-3 py-1 rounded-full text-sm">5 Itens</span>
+                        </div>
+                        <p class="text-sm text-orange-700 font-semibold mb-6">O que pode te atrapalhar.</p>
+                        <div class="space-y-4">
+                            <div class="swot-item text-gray-700 text-sm">
+                                <p><strong>Concorrentes podem neutralizar parte da vantagem atual</strong> se investirem em mídia paga, conteúdo e ativos digitais próprios mais maduros, especialmente se a Fixa Marca continuar dependente da força orgânica do Google Maps.</p>
+                            </div>
+                            <div class="swot-item text-gray-700 text-sm">
+                                <p><strong>Mudanças no algoritmo</strong>, posicionamento local ou dinâmica de avaliações do Google podem afetar um canal que hoje parece central para descoberta e confiança da marca.</p>
+                            </div>
+                            <div class="swot-item text-gray-700 text-sm">
+                                <p><strong>A ausência de ativos digitais bem estruturados</strong> reduz a capacidade de defender mercado fora da região imediata e dificulta escalar a operação com previsibilidade.</p>
+                            </div>
+                            <div class="swot-item text-gray-700 text-sm">
+                                <p><strong>Se o atendimento continuar excessivamente manual</strong>, o crescimento do volume de leads pode gerar lentidão de resposta, perda de oportunidades e piora na experiência do cliente.</p>
+                            </div>
+                            <div class="swot-item text-gray-700 text-sm">
+                                <p><strong>Como o negócio combina serviço e instalação</strong>, pressão por preço de concorrentes locais pode deslocar a decisão para comparação de orçamento se a diferenciação não for comunicada com clareza fora da prova social.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sessões 06 e 07: JTBD e Concorrentes -->
+        <section class="py-24 bg-gray-100 relative">
+            <div class="container mx-auto px-6 max-w-7xl">
+                <!-- Sessão 06 -->
+                <div class="mb-20 reveal">
+                    <h2 class="text-sm font-bold tracking-widest text-brand-orange uppercase mb-2">Sessão 06</h2>
+                    <h3 class="text-3xl md:text-5xl font-extrabold text-brand-dark mb-8">Status por canal da Fixa Marca</h3>
+                    
+                    <div class="overflow-x-auto bg-white rounded-2xl shadow-lg border border-gray-200">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50 text-gray-700 text-sm uppercase">
+                                    <th class="py-4 px-6 border-b font-bold">Canal</th>
+                                    <th class="py-4 px-6 border-b font-bold">Situação em 22/10/2026</th>
+                                    <th class="py-4 px-6 border-b font-bold text-center">Prioridade</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-sm text-gray-700">
+                                <tr class="hover:bg-gray-50 transition-colors">
+                                    <td class="py-4 px-6 border-b font-bold">Perfil da Empresa no Google</td>
+                                    <td class="py-4 px-6 border-b">4,8 (511) ✅; categoria única "Gráfica"; sem site; nome com palavra-chave; não aparece para "fachada em ACM"</td>
+                                    <td class="py-4 px-6 border-b text-center"><span class="bg-red-100 text-red-700 font-bold px-3 py-1 rounded-full whitespace-nowrap">🔴 Crítico</span></td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 transition-colors">
+                                    <td class="py-4 px-6 border-b font-bold">Site</td>
+                                    <td class="py-4 px-6 border-b">Não existe (só bio.site com o nome antigo)</td>
+                                    <td class="py-4 px-6 border-b text-center"><span class="bg-red-100 text-red-700 font-bold px-3 py-1 rounded-full whitespace-nowrap">🔴 Crítico</span></td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 transition-colors">
+                                    <td class="py-4 px-6 border-b font-bold">Instagram @fixamarca_piracicaba</td>
+                                    <td class="py-4 px-6 border-b">1.704 seg.; 44 posts; último post em 02/03/2026; antes disso, abril/2025</td>
+                                    <td class="py-4 px-6 border-b text-center"><span class="bg-red-100 text-red-700 font-bold px-3 py-1 rounded-full whitespace-nowrap">🔴 Crítico</span></td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 transition-colors">
+                                    <td class="py-4 px-6 border-b font-bold">Identidade de marca</td>
+                                    <td class="py-4 px-6 border-b">Fachada, Facebook, e-mail e link da bio ainda "Cia do Panfleto"</td>
+                                    <td class="py-4 px-6 border-b text-center"><span class="bg-red-100 text-red-700 font-bold px-3 py-1 rounded-full whitespace-nowrap">🔴 Crítico</span></td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 transition-colors">
+                                    <td class="py-4 px-6 border-b font-bold">WhatsApp (Bot Conversas)</td>
+                                    <td class="py-4 px-6 border-b">Estruturado com kanban; cadência de follow-up e reativação a confirmar</td>
+                                    <td class="py-4 px-6 border-b text-center"><span class="bg-yellow-100 text-yellow-700 font-bold px-3 py-1 rounded-full whitespace-nowrap">🟡 Importante</span></td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 transition-colors">
+                                    <td class="py-4 px-6 border-b font-bold">Meta Ads / Google Ads</td>
+                                    <td class="py-4 px-6 border-b">Histórico via parceira. Em 23/10/2026: 0 anúncio ativo na página Cia do Panfleto (biblioteca) e nenhum anunciante "Fixa Marca" ou "Cia do Panfleto" no Google</td>
+                                    <td class="py-4 px-6 border-b text-center"><span class="bg-red-100 text-red-700 font-bold px-3 py-1 rounded-full whitespace-nowrap">🔴 Crítico</span></td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 transition-colors">
+                                    <td class="py-4 px-6 border-b font-bold">Facebook</td>
+                                    <td class="py-4 px-6 border-b">facebook.com/companhiadopanfleto (marca antiga)</td>
+                                    <td class="py-4 px-6 border-b text-center"><span class="bg-green-100 text-green-700 font-bold px-3 py-1 rounded-full whitespace-nowrap">🟢 Baixa</span></td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 transition-colors">
+                                    <td class="py-4 px-6 font-bold">YouTube</td>
+                                    <td class="py-4 px-6">Canal "FIXA MARCA" sem conteúdo visível</td>
+                                    <td class="py-4 px-6 text-center"><span class="bg-green-100 text-green-700 font-bold px-3 py-1 rounded-full whitespace-nowrap">🟢 Baixa</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Sessão 07 -->
+                <div class="reveal">
+                    <h2 class="text-sm font-bold tracking-widest text-brand-orange uppercase mb-2">Sessão 07</h2>
+                    <h3 class="text-3xl md:text-5xl font-extrabold text-brand-dark mb-8">Análise de presença digital dos concorrentes</h3>
+                    
+                    <div class="space-y-12">
+                        <!-- Tabela 1 -->
+                        <div>
+                            <h4 class="text-xl font-bold mb-4">Concorrentes citados no kickoff</h4>
+                            <div class="overflow-x-auto bg-white rounded-xl shadow border border-gray-200 mb-10">
+                                <table class="w-full text-left border-collapse whitespace-nowrap">
+                                    <thead>
+                                        <tr class="bg-gray-100 text-gray-700 text-sm">
+                                            <th class="p-4 border-b">Empresa</th>
+                                            <th class="p-4 border-b">Categoria (Google)</th>
+                                            <th class="p-4 border-b">Nota</th>
+                                            <th class="p-4 border-b">Avaliações</th>
+                                            <th class="p-4 border-b">Instagram</th>
+                                            <th class="p-4 border-b">Seguidores</th>
+                                            <th class="p-4 border-b">Posts</th>
+                                            <th class="p-4 border-b whitespace-nowrap">Último Post</th>
+                                            <th class="p-4 border-b">Site no Google</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="text-sm text-gray-800">
+                                        <tr class="hover:bg-gray-50 transition-colors bg-white font-bold">
+                                            <td class="p-4 border-b text-brand-orange">FIXA MARCA</td>
+                                            <td class="p-4 border-b">Gráfica</td>
+                                            <td class="p-4 border-b">4.8</td>
+                                            <td class="p-4 border-b">512</td>
+                                            <td class="p-4 border-b">@fixamarca_piracicaba</td>
+                                            <td class="p-4 border-b">1700</td>
+                                            <td class="p-4 border-b">44</td>
+                                            <td class="p-4 border-b whitespace-nowrap">2026-03-02</td>
+                                            <td class="p-4 border-b">-</td>
+                                        </tr>
+                                        <tr class="hover:bg-gray-50 transition-colors bg-gray-50/50">
+                                            <td class="p-4 border-b">Michelin Gráfica e Comunicação Visual</td>
+                                            <td class="p-4 border-b">Gráfica</td>
+                                            <td class="p-4 border-b">4.4</td>
+                                            <td class="p-4 border-b">163</td>
+                                            <td class="p-4 border-b">@graficamichelin</td>
+                                            <td class="p-4 border-b">1659</td>
+                                            <td class="p-4 border-b">227</td>
+                                            <td class="p-4 border-b whitespace-nowrap">2026-09-24</td>
+                                            <td class="p-4 border-b"><a href="https://www.graficamichelin.com.br/" target="_blank" class="text-brand-orange hover:underline">Link</a></td>
+                                        </tr>
+                                        <tr class="hover:bg-gray-50 transition-colors bg-white">
+                                            <td class="p-4 border-b">Carrer Comunicação Visual</td>
+                                            <td class="p-4 border-b">Serviço de impressão digital</td>
+                                            <td class="p-4 border-b">4.7</td>
+                                            <td class="p-4 border-b">66</td>
+                                            <td class="p-4 border-b">@carrer_comunicacaovisual</td>
+                                            <td class="p-4 border-b">383</td>
+                                            <td class="p-4 border-b">5</td>
+                                            <td class="p-4 border-b whitespace-nowrap">2021-09-28</td>
+                                            <td class="p-4 border-b">-</td>
+                                        </tr>
+                                        <tr class="hover:bg-gray-50 transition-colors bg-gray-50/50">
+                                            <td class="p-4 border-b">Tanacara Comunicação e Visual</td>
+                                            <td class="p-4 border-b">Designer Gráfico</td>
+                                            <td class="p-4 border-b">4.2</td>
+                                            <td class="p-4 border-b">62</td>
+                                            <td class="p-4 border-b">@tanacaracv</td>
+                                            <td class="p-4 border-b">3536</td>
+                                            <td class="p-4 border-b">1178</td>
+                                            <td class="p-4 border-b whitespace-nowrap">2026-10-19</td>
+                                            <td class="p-4 border-b"><a href="http://tanacaracv.com.br/" target="_blank" class="text-brand-orange hover:underline">Link</a></td>
+                                        </tr>
+                                        <tr class="hover:bg-gray-50 transition-colors bg-white">
+                                            <td class="p-4 border-b">Gráfica Benjamin</td>
+                                            <td class="p-4 border-b">Gráfica</td>
+                                            <td class="p-4 border-b">3.6</td>
+                                            <td class="p-4 border-b">55</td>
+                                            <td class="p-4 border-b">@graficabenjamin</td>
+                                            <td class="p-4 border-b">1225</td>
+                                            <td class="p-4 border-b">53</td>
+                                            <td class="p-4 border-b whitespace-nowrap">2023-01-03</td>
+                                            <td class="p-4 border-b">-</td>
+                                        </tr>
+                                        <tr class="hover:bg-gray-50 transition-colors bg-gray-50/50">
+                                            <td class="p-4 border-b">Arte Imagem</td>
+                                            <td class="p-4 border-b">Designer Gráfico</td>
+                                            <td class="p-4 border-b">4.8</td>
+                                            <td class="p-4 border-b">52</td>
+                                            <td class="p-4 border-b">@arteeimagemcomunicacaovisual</td>
+                                            <td class="p-4 border-b">3387</td>
+                                            <td class="p-4 border-b">730</td>
+                                            <td class="p-4 border-b whitespace-nowrap">2026-10-23</td>
+                                            <td class="p-4 border-b"><a href="http://www.arteimagem.net.br/" target="_blank" class="text-brand-orange hover:underline">Link</a></td>
+                                        </tr>
+                                        <tr class="hover:bg-gray-50 transition-colors bg-white">
+                                            <td class="p-4 border-b">Página 5 Comunicação Visual</td>
+                                            <td class="p-4 border-b">Designer Gráfico</td>
+                                            <td class="p-4 border-b">4.7</td>
+                                            <td class="p-4 border-b">32</td>
+                                            <td class="p-4 border-b">@pagina.5</td>
+                                            <td class="p-4 border-b">848</td>
+                                            <td class="p-4 border-b">156</td>
+                                            <td class="p-4 border-b whitespace-nowrap">2026-08-21</td>
+                                            <td class="p-4 border-b"><a href="http://www.pag5.com.br/" target="_blank" class="text-brand-orange hover:underline">Link</a></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Lista Adicional & Contexto -->
+                        <div class="grid gap-8 mt-8">
+                            <div class="bg-white p-6 rounded-xl shadow border-t-4 border-brand-orange">
+                                <h4 class="text-lg font-bold mb-4">Posição da Fixa Marca nas buscas (22/10/2026)</h4>
+                                <ul class="space-y-3 text-sm">
+                                    <li class="flex justify-between border-b pb-1"><span>banner e faixa</span> <strong>6º (Líder: Arte Imagem)</strong></li>
+                                    <li class="flex justify-between border-b pb-1"><span>adesivos personalizados</span> <strong>13º (Líder: X4adesivos)</strong></li>
+                                    <li class="flex justify-between border-b pb-1"><span>gráfica</span> <strong>22º (Líder: Rasera)</strong></li>
+                                    <li class="flex justify-between border-b pb-1"><span>comunicação visual</span> <strong>33º (Líder: Rasera)</strong></li>
+                                    <li class="flex justify-between border-b pb-1"><span>brindes personalizados</span> <strong>41º (Líder: Arte Final)</strong></li>
+                                    <li class="flex justify-between border-b pb-1"><span>fachada em ACM</span> <strong class="text-red-600">Não aparece</strong></li>
+                                    <li class="flex justify-between"><span>comunicação visual Americana</span> <strong class="text-red-600">Não aparece</strong></li>
+                                </ul>
+                                <p class="text-xs text-gray-500 mt-4"><strong>Achado central:</strong> a Fixa Marca tem a maior prova social do segmento (511 avaliações), mas aparece em 33º quando busca "comunicação visual". A posição depende de categoria, site, relevância e distância. Hoje o perfil só declara "Gráfica" e não tem site.</p>
+                            </div>
+                        </div>
+
+                        <!-- Anúncios -->
+                        <div class="bg-gray-800 text-white p-6 rounded-xl shadow-xl mt-8">
+                            <h4 class="text-xl font-bold mb-4 text-brand-orange">Anúncios ativos dos concorrentes (23/10/2026)</h4>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-sm mb-6">
+                                    <thead class="border-b border-gray-600">
+                                        <tr>
+                                            <th class="p-4 font-bold">Empresa</th>
+                                            <th class="p-4 font-bold">Meta Anúncios</th>
+                                            <th class="p-4 font-bold">Google Anúncios</th>
+                                            <th class="p-4 font-bold">Tema</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="text-gray-300 align-middle">
+                                        <tr class="hover:bg-gray-700 transition-colors">
+                                            <td class="p-4 border-b border-gray-700 font-bold text-white">360imprimir</td>
+                                            <td class="p-4 border-b border-gray-700">0</td>
+                                            <td class="p-4 border-b border-gray-700">3000</td>
+                                            <td class="p-4 border-b border-gray-700">
+                                                <img src="https://i.imgur.com/KaYEcLh.png" alt="Anúncio 360imprimir" class="h-20 w-auto object-cover rounded cursor-pointer hover:opacity-80 transition-opacity" onclick="openModal('https://i.imgur.com/KaYEcLh.png')">
+                                            </td>
+                                        </tr>
+                                        <tr class="hover:bg-gray-700 transition-colors">
+                                            <td class="p-4 border-b border-gray-700 font-bold text-white">Printi</td>
+                                            <td class="p-4 border-b border-gray-700">16</td>
+                                            <td class="p-4 border-b border-gray-700">3000</td>
+                                            <td class="p-4 border-b border-gray-700">
+                                                <img src="https://i.imgur.com/GwCDnyO.png" alt="Anúncio Printi" class="h-20 w-auto object-cover rounded cursor-pointer hover:opacity-80 transition-opacity" onclick="openModal('https://i.imgur.com/GwCDnyO.png')">
+                                            </td>
+                                        </tr>
+                                        <tr class="hover:bg-gray-700 transition-colors">
+                                            <td class="p-4 border-b border-gray-700 font-bold text-white">Tanacara Comunicação e Visual</td>
+                                            <td class="p-4 border-b border-gray-700">2</td>
+                                            <td class="p-4 border-b border-gray-700">8</td>
+                                            <td class="p-4 border-b border-gray-700">
+                                                <img src="https://i.imgur.com/YZgTPQ2.png" alt="Anúncio Tanacara" class="h-20 w-auto object-cover rounded cursor-pointer hover:opacity-80 transition-opacity" onclick="openModal('https://i.imgur.com/YZgTPQ2.png')">
+                                            </td>
+                                        </tr>
+                                        <tr class="hover:bg-gray-700 transition-colors">
+                                            <td class="p-4 border-b border-gray-700 font-bold text-white">Arte Imagem</td>
+                                            <td class="p-4 border-b border-gray-700">5</td>
+                                            <td class="p-4 border-b border-gray-700">0</td>
+                                            <td class="p-4 border-b border-gray-700">
+                                                <img src="https://i.imgur.com/pp1AMVK.png" alt="Anúncio Arte Imagem" class="h-20 w-auto object-cover rounded cursor-pointer hover:opacity-80 transition-opacity" onclick="openModal('https://i.imgur.com/pp1AMVK.png')">
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sessão 08: Comparação com o Mercado -->
+        <section class="min-h-screen flex flex-col justify-center py-24 bg-brand-dark text-white relative">
+            <div class="container mx-auto px-6 max-w-6xl">
+                <div class="reveal">
+                    <h2 class="text-sm font-bold tracking-widest text-brand-orange uppercase mb-2">Sessão 08</h2>
+                    <h3 class="text-3xl md:text-5xl font-extrabold mb-8">Comparação com o Mercado</h3>
+                    
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="glass-dark p-6 rounded-xl"><strong class="text-brand-orange">Michelin:</strong> Tradição e pioneirismo B2B ("especialista")</div>
+                        <div class="glass-dark p-6 rounded-xl"><strong class="text-brand-orange">AdesSign:</strong> Pioneirismo em impressão digital e eventos (desde 1992)</div>
+                        <div class="glass-dark p-6 rounded-xl"><strong class="text-brand-orange">Tanacara & Criativa:</strong> Fachada premium / comunicação visual premium</div>
+                        <div class="glass-dark p-6 rounded-xl"><strong class="text-brand-orange">Print Cópias & cia:</strong> Velocidade e conveniência ("impressão em 1 h")</div>
+                        <div class="glass-dark p-6 rounded-xl"><strong class="text-brand-orange">Printi (Nacional):</strong> "7 gráficas em 1 só lugar" (amplitude online)</div>
+                        <div class="bg-brand-orange p-6 rounded-xl font-bold shadow-lg shadow-orange-500/50 hover:scale-105 transition-transform">
+                            Fixa Marca: Território livre: "o lugar que resolve tudo da sua marca, num só contato"
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sessões 09 e 10: ICP e Persona -->
+        <section class="min-h-screen flex flex-col justify-center py-24 bg-brand-dark text-white relative">
+            <div class="container mx-auto px-6 max-w-6xl">
+                <div class="grid md:grid-cols-2 gap-12 reveal">
+                    <!-- Sessão 09 -->
+                    <div class="bg-gray-800 p-8 rounded-2xl border border-gray-700">
+                        <h2 class="text-sm font-bold tracking-widest text-brand-orange uppercase mb-2">Sessão 09</h2>
+                        <h3 class="text-3xl font-extrabold mb-6"><span class="has-tooltip text-white">ICP<span class="tooltip">Ideal Customer Profile: Perfil de Cliente Ideal</span></span> — Comércio e serviço local</h3>
+                        <ul class="space-y-4 text-sm text-gray-300">
+                            <li><strong class="text-white">Segmentos:</strong> Restaurantes, pizzarias, salões, clínicas, óticas, oficinas, academias...</li>
+                            <li><strong class="text-white">Porte:</strong> 1 a 20 funcionários; dono decide.</li>
+                            <li><strong class="text-white">Gatilhos:</strong> Inauguração, reforma, promoção, troca de cardápio, delivery.</li>
+                            <li><strong class="text-white">O que compra:</strong> Cardápio, banner, adesivo de vitrine, fachada ACM.</li>
+                            <li><strong class="text-white">Recorrência & Ciclo:</strong> Alta (sazonal) / Horas a 2 dias (WhatsApp).</li>
+                        </ul>
+                    </div>
+
+                    <!-- Sessão 10 -->
+                    <div class="bg-gradient-to-br from-brand-orange to-red-600 p-8 rounded-2xl shadow-xl text-white hover-lift">
+                        <h2 class="text-sm font-bold tracking-widest text-white/80 uppercase mb-2">Sessão 10</h2>
+                        <h3 class="text-3xl font-extrabold mb-6">Persona 1</h3>
+                        <div class="flex items-center mb-6">
+                            <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center text-brand-orange text-3xl font-bold mr-4"><i class="fas fa-user-tie"></i></div>
+                            <div>
+                                <h4 class="text-xl font-bold">Marcos</h4>
+                                <p class="text-sm text-white/90">"o dono que não tem tempo de cotar"</p>
+                            </div>
+                        </div>
+                        <p class="text-sm mb-4">42 anos, dono de pizzaria com delivery no bairro Paulista. Cuida da cozinha, do caixa e do Instagram. Precisa de cardápio novo porque o preço do queijo subiu, de panfleto para o delivery e quer trocar a fachada antiga antes do fim do ano.</p>
+                        <blockquote class="italic font-bold border-l-4 border-white pl-4 mt-6">
+                            "Eu não tenho tempo de cotar com cinco gráficas. Quero mandar um WhatsApp e resolver tudo de uma vez."
+                        </blockquote>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sessão 11: PUV -->
+        <section class="py-24 bg-brand-dark text-white relative">
+            <div class="container mx-auto px-6 max-w-6xl">
+                <div class="text-center bg-white/5 backdrop-blur-md border border-white/10 p-12 rounded-3xl reveal">
+                    <h2 class="text-sm font-bold tracking-widest text-brand-orange uppercase mb-2">Sessão 11</h2>
+                    <h3 class="text-3xl md:text-5xl font-extrabold mb-6">PUV - Proposta única de valor</h3>
+                    <p class="text-xl text-gray-300 mb-8">Brecha de mercado: <strong class="text-white">O lugar que resolve tudo num só contato</strong></p>
+                    
+                    <div class="text-4xl md:text-6xl font-black text-gradient leading-tight mb-12 py-4">
+                        "Do cartão à fachada. Sua marca pronta e instalada num só contato."
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-8 text-left">
+                        <div class="bg-gray-900 p-6 rounded-xl border border-gray-700">
+                            <h4 class="text-brand-orange font-bold mb-4 flex items-center"><i class="fab fa-instagram text-2xl mr-2"></i> Instagram (Bio):</h4>
+                            <p class="text-gray-300">"Do cartão à fachada, num só contato 🎯"<br>"Arte, produção e instalação em Piracicaba"<br>"⭐ 4.8 no Google (+510 avaliações de clientes)"</p>
+                        </div>
+                        <div class="bg-gray-900 p-6 rounded-xl border border-gray-700">
+                            <h4 class="text-brand-orange font-bold mb-4 flex items-center"><i class="fas fa-laptop-code text-2xl mr-2"></i> Landing Page / Anúncios:</h4>
+                            <p class="text-gray-300">"Sua empresa com cara de empresa grande, sem você ter que correr atrás de 5 fornecedores."</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Sessão 12: Como comunicar o posicionamento -->
+        <section class="py-24 bg-white relative overflow-hidden">
+            <!-- Parallax BG element -->
+            <div class="absolute top-0 right-0 w-full h-full bg-[url('https://images.unsplash.com/photo-1497215728101-856f4ea42174?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80')] bg-fixed bg-cover opacity-5"></div>
+            
+            <div class="container mx-auto px-6 max-w-7xl relative z-10">
+                <div class="text-center mb-16 reveal">
+                    <h2 class="text-sm font-bold tracking-widest text-brand-orange uppercase mb-2">Sessão 12</h2>
+                    <h3 class="text-3xl md:text-5xl font-extrabold text-brand-dark mb-4">As quatro ações para comunicar de forma eficaz a PUV</h3>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-10">
+                    <!-- Ponto 1 -->
+                    <div class="bg-gray-50 p-8 rounded-2xl shadow-sm border border-gray-200 hover-lift reveal">
+                        <div class="text-brand-orange text-4xl font-black mb-4 opacity-50">01</div>
+                        <h4 class="text-xl font-bold text-brand-dark mb-4">Busca local com prova social forte como motor de captação</h4>
+                        <div class="text-sm text-gray-700 space-y-3">
+                            <p><strong>Alta adoção contínua em serviços locais.</strong> A jornada de compra em serviços locais de comunicação visual está cada vez mais concentrada em canais de intenção direta, especialmente Google Maps e buscas...</p>
+                            <p>O diferencial não é só aparecer, mas converter esse clique em contato qualificado. A Fixa Marca já parte de uma vantagem concreta, porque a reputação pública no Google está acima de muitos comparáveis.</p>
+                            <p>A tendência, portanto, não é apenas investir mais em presença local, mas explorar melhor essa força com páginas ou ativos voltados para casos de uso específicos, captura por WhatsApp e campanhas pagas geolocalizadas em cima da autoridade já construída.</p>
+                            <p>Na prática, a empresa pode transformar a reputação do Maps em alavanca para aquisição previsível, usando criativos e mensagens que levem prova social, prazo e portfólio para fora do Google e façam a marca disputar demanda antes da indicação tradicional.</p>
+                        </div>
+                    </div>
+
+                    <!-- Ponto 2 -->
+                    <div class="bg-gray-50 p-8 rounded-2xl shadow-sm border border-gray-200 hover-lift reveal delay-100">
+                        <div class="text-brand-orange text-4xl font-black mb-4 opacity-50">02</div>
+                        <h4 class="text-xl font-bold text-brand-dark mb-4">Segmentação da oferta por tipo de cliente e aplicação</h4>
+                        <div class="text-sm text-gray-700 space-y-3">
+                            <p><strong>Média a alta;</strong> tendência impulsionada pela concorrência crescente e pela necessidade de defender margem em mercados locais commoditizados. O mercado de comunicação visual está migrando de uma lógica genérica de 'fazemos de tudo' para uma lógica de especialização percebida.</p>
+                            <p>Empresas que organizam sua comunicação por segmento de cliente tendem a qualificar melhor o lead e defender preço com mais facilidade.</p>
+                            <p>Para a Fixa Marca, isso faz sentido porque o negócio combina serviço e produto. Uma ação aderente a essa tendência seria estruturar portfólios, peças comerciais e campanhas por solução de negócio: fachada, sinalização, padronização, etc.</p>
+                            <p>Isso não exige necessariamente grande estrutura tecnológica; pode começar com apresentação comercial, catálogo no WhatsApp e landing pages simples. O ganho esperado é menos ruído na qualificação e maior percepção de especialidade.</p>
+                        </div>
+                    </div>
+
+                    <!-- Ponto 3 -->
+                    <div class="bg-gray-50 p-8 rounded-2xl shadow-sm border border-gray-200 hover-lift reveal">
+                        <div class="text-brand-orange text-4xl font-black mb-4 opacity-50">03</div>
+                        <h4 class="text-xl font-bold text-brand-dark mb-4">Atendimento híbrido com WhatsApp estruturado e pré-briefing digital</h4>
+                        <div class="text-sm text-gray-700 space-y-3">
+                            <p><strong>Alta;</strong> a adoção cresce porque combina baixo custo de implementação com impacto direto em velocidade comercial e experiência do lead. No setor, cresce a expectativa por resposta rápida sem abrir mão de personalização.</p>
+                            <p>O WhatsApp continua dominante, mas o uso apenas reativo e manual perde eficiência. A tendência mais forte é o atendimento híbrido: o cliente entra, recebe um caminho guiado para informar objetivo, medidas, etc., e só então vai para atendimento humano.</p>
+                            <p>Isso reduz tempo de orçamento e melhora taxa de avanço para proposta. Como os dados apontam para forte contato local, mas baixa visibilidade sobre automações, essa é uma frente promissora.</p>
+                            <p>A empresa poderia implementar um fluxo simples de pré-briefing no WhatsApp Business, com opções por serviço e coleta mínima de dados. Isso conecta a força comercial atual com uma jornada mais escalável.</p>
+                        </div>
+                    </div>
+
+                    <!-- Ponto 4 -->
+                    <div class="bg-gray-50 p-8 rounded-2xl shadow-sm border border-gray-200 hover-lift reveal delay-100">
+                        <div class="text-brand-orange text-4xl font-black mb-4 opacity-50">04</div>
+                        <h4 class="text-xl font-bold text-brand-dark mb-4">Retenção ativa e monetização da base como vantagem competitiva</h4>
+                        <div class="text-sm text-gray-700 space-y-3">
+                            <p><strong>Média a alta;</strong> tendência fortalecida pelo aumento do custo de aquisição e pela busca por LTV maior em operações locais. Outra tendência importante no segmento é tratar a base de clientes como canal de crescimento, não apenas como histórico de atendimento.</p>
+                            <p>Em mercados locais, a recompra pode ser acelerada por sazonalidade comercial, manutenção física, expansão de unidades e atualização de identidade visual.</p>
+                            <p>A Fixa Marca já parece ter um comportamento favorável (6 compras/ano). Isso indica espaço para profissionalizar a tendência: criar calendário de reativação, ofertas por ocasião, check-ins pós-entrega e listas segmentadas.</p>
+                            <p>Em vez de depender apenas da memória do cliente, o marketing pode ativar gatilhos de nova compra. Para uma empresa jovem, isso é valioso porque aumenta receita sobre base conquistada e reduz pressão sobre mídia de aquisição.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sessão 13: Próximos Passos (Estilo Gantt / Timeline) -->
+        <section class="py-24 bg-gray-50 border-t border-gray-200 relative">
+            <div class="container mx-auto px-6 max-w-5xl">
+                <div class="text-center mb-16 reveal">
+                    <h2 class="text-sm font-bold tracking-widest text-brand-orange uppercase mb-2">Sessão 13</h2>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- O QUE ACONTECEU -->
+                    <div class="bg-white p-8 rounded-2xl shadow-lg border border-gray-100 hover-lift reveal">
+                        <h4 class="text-xl font-bold text-brand-dark mb-6 flex items-center"><i class="fas fa-check-circle text-green-500 mr-3"></i> O QUE ACONTECEU ESSA SEMANA</h4>
+                        <ul class="space-y-4 text-gray-700 font-medium">
+                            <li class="flex items-start"><i class="fas fa-play text-brand-orange mt-1 mr-3 text-xs"></i> Entendemos de forma mais aprofundada o seu mercado, concorrentes e o seu público.</li>
+                            <li class="flex items-start"><i class="fas fa-play text-brand-orange mt-1 mr-3 text-xs"></i> Comparamos a sua solução com a de seus concorrentes, conseguindo uma visão clara de como cada player está no mercado.</li>
+                        </ul>
+                    </div>
+
+                    <!-- PRÓXIMOS PASSOS -->
+                    <div class="bg-white p-8 rounded-2xl shadow-lg border border-gray-100 hover-lift reveal delay-100">
+                        <h4 class="text-xl font-bold text-brand-dark mb-6 flex items-center"><i class="fas fa-tasks text-brand-orange mr-3"></i> PRÓXIMOS PASSOS</h4>
+                        <ul class="space-y-4 text-gray-700 font-medium">
+                            <li class="flex items-start"><i class="fas fa-arrow-right text-brand-orange mt-1 mr-3 text-xs"></i> Revisão das campanhas</li>
+                            <li class="flex items-start"><i class="fas fa-arrow-right text-brand-orange mt-1 mr-3 text-xs"></i> Revisão das ferramentas</li>
+                            <li class="flex items-start"><i class="fas fa-arrow-right text-brand-orange mt-1 mr-3 text-xs"></i> Análise dos seus criativos de redes</li>
+                            <li class="flex items-start"><i class="fas fa-arrow-right text-brand-orange mt-1 mr-3 text-xs"></i> Análise dos seus concorrentes</li>
+                            <li class="flex items-start"><i class="fas fa-arrow-right text-brand-orange mt-1 mr-3 text-xs"></i> Estudo de performance</li>
+                            <li class="flex items-start"><i class="fas fa-arrow-right text-brand-orange mt-1 mr-3 text-xs"></i> Diagnóstico de Copy</li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- RODAPÉ -->
+    <footer class="bg-brand-red text-white py-12 relative overflow-hidden">
+        <!-- Parallax effect no footer -->
+        <div class="absolute inset-0 opacity-10 bg-[url('https://images.unsplash.com/photo-1557804506-669a67965ba0?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80')] bg-fixed bg-cover"></div>
+        
+        <div class="container mx-auto px-6 relative z-10 flex flex-col md:flex-row items-center justify-center gap-6">
+            <span class="text-lg font-medium opacity-90">Produzido por:</span>
+            <img src="https://i.imgur.com/SU08Zb0.png" alt="Logo V4 Footer" class="h-16 hover:scale-110 transition-transform duration-300 drop-shadow-xl filter brightness-0 invert">
+        </div>
+    </footer>
+
+    <!-- MODAL LIGHTBOX PARA IMAGENS -->
+    <div id="imageModal" class="fixed inset-0 z-[100] hidden bg-black/90 flex items-center justify-center opacity-0 transition-opacity duration-300" onclick="closeModal()">
+        <button class="absolute top-6 right-8 text-white text-4xl hover:text-brand-orange transition-colors">&times;</button>
+        <img id="modalImg" src="" class="max-w-[95%] max-h-[90%] object-contain scale-95 transition-transform duration-300 shadow-2xl">
+    </div>
+
+    <!-- SCRIPTS UI/UX -->
+    <script>
+        // 1. Sticky Header + Glassmorphism
+        const header = document.getElementById('main-header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                header.classList.add('glass-header', 'py-2');
+                header.classList.remove('py-4', 'bg-transparent');
+            } else {
+                header.classList.remove('glass-header', 'py-2');
+                header.classList.add('py-4', 'bg-transparent');
+            }
+        });
+
+        // 2. Scroll Reveal (Intersection Observer)
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealOptions = {
+            threshold: 0.15,
+            rootMargin: "0px 0px -50px 0px"
+        };
+        const revealOnScroll = new IntersectionObserver(function(entries, observer) {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add('active');
+                observer.unobserve(entry.target);
+            });
+        }, revealOptions);
+        revealElements.forEach(el => revealOnScroll.observe(el));
+
+        // 3. Modal/Lightbox para Imagens
+        const modal = document.getElementById('imageModal');
+        const modalImg = document.getElementById('modalImg');
+
+        function openModal(imgSrc) {
+            modalImg.src = imgSrc;
+            modal.classList.remove('hidden');
+            // Timeout para dar tempo de remover o hidden e aplicar a transição
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modalImg.classList.remove('scale-95');
+                modalImg.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            modal.classList.add('opacity-0');
+            modalImg.classList.remove('scale-100');
+            modalImg.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modalImg.src = '';
+            }, 300);
+        }
+
+        // 4. Line Clamp / Ler Mais (Para os textos da SWOT)
+        const readMoreBtns = document.querySelectorAll('.read-more');
+        readMoreBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const textContainer = e.target.previousElementSibling;
+                if (textContainer.classList.contains('clamp-text')) {
+                    textContainer.classList.remove('clamp-text');
+                    e.target.textContent = 'Ver menos';
+                } else {
+                    textContainer.classList.add('clamp-text');
+                    e.target.textContent = 'Ver mais';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
