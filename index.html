@@ -1,1 +1,1573 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrega Final - Diagnóstico e Planejamento | FIXA MARCA & V4 Company</title>
 
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brandWhite: '#FFFFFF',
+                        brandOrange: '#FF7A00',
+                        brandDark: '#0D0D0D',
+                        v4Red: '#E50914',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos Globais e Variáveis */
+        :root {
+            --brand-primary: #0D0D0D;
+            --secondary: #FFFFFF;
+            --primary: #FF7A00;
+            --header-bg: #0D0D0D;
+            --text-main: #0D0D0D;
+            --text-light: #4a4a4a;
+            --bg-page: #f5f5f5;
+            --bg-container: #FFFFFF;
+            --border-color: #e5e5e5;
+            --cell-bg: #FFFFFF;
+            --topic-bg: #fafafa;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            background-color: #FFFFFF;
+            color: #0D0D0D;
+        }
+
+        /* Hero Canvas Background */
+        #hero-section {
+            position: relative;
+            background-color: #000000;
+            overflow: hidden;
+        }
+
+        #hero-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: block;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Animação Sutil de Pulso para Destaque da Semana 5 */
+        @keyframes glowPulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(255, 122, 0, 0.45), 0 20px 40px -10px rgba(255, 122, 0, 0.35);
+            }
+            50% {
+                box-shadow: 0 0 0 10px rgba(255, 122, 0, 0), 0 25px 50px -8px rgba(255, 122, 0, 0.55);
+            }
+        }
+
+        .timeline-highlight {
+            animation: glowPulse 3s infinite;
+        }
+
+        /* =========================================
+           ESTILOS DO GRÁFICO DE GANTT (6 MESES)
+           ========================================= */
+        .gantt-wrapper {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 12px;
+        }
+
+        .gantt-chart {
+            display: grid;
+            grid-template-columns: 280px repeat(6, minmax(110px, 1fr));
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            min-width: 920px;
+        }
+
+        .gantt-header {
+            background-color: var(--header-bg);
+            color: var(--secondary);
+            padding: 16px 12px;
+            font-weight: 700;
+            text-align: center;
+            border-right: 1px solid rgba(255, 255, 255, 0.15);
+            border-bottom: 3px solid var(--primary);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .gantt-header:last-child { border-right: none; }
+        .gantt-header.topic { text-align: left; padding-left: 20px; }
+
+        .gantt-cell {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            min-height: 64px;
+            background-color: var(--cell-bg);
+        }
+
+        .gantt-cell:nth-child(7n) { border-right: none; }
+
+        .topic-cell {
+            font-weight: 600;
+            color: var(--text-main);
+            background-color: var(--topic-bg);
+            font-size: 0.95rem;
+            padding-left: 20px;
+        }
+
+        .topic-cell.highlight-contratar {
+            background-color: #fff6ed;
+            border-left: 4px solid var(--primary);
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .badge-contratar {
+            display: inline-block;
+            background-color: var(--brand-primary);
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 2px 10px;
+            border-radius: 999px;
+        }
+
+        .gantt-bar {
+            background-color: var(--primary);
+            height: 38px;
+            width: 100%;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(255, 122, 0, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .gantt-bar.bar-contratar {
+            background: repeating-linear-gradient(
+                -45deg,
+                var(--primary),
+                var(--primary) 10px,
+                #e56d00 10px,
+                #e56d00 20px
+            );
+            border: 2px solid var(--brand-primary);
+        }
+
+        .gantt-bar:hover {
+            transform: scale(1.04);
+            box-shadow: 0 6px 14px rgba(255, 122, 0, 0.55);
+            background-color: #e06b00;
+        }
+
+        /* Modal do Gantt & Lightbox de Imagens */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(13, 13, 13, 0.88);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: #FFFFFF;
+            padding: 32px;
+            border-radius: 16px;
+            max-width: 620px;
+            width: 100%;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+            animation: modalFadeIn 0.25s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(-16px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Estilização da barra de rolagem customizada */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #171717;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #FF7A00;
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #e06b00;
+        }
+    </style>
+
+    <!-- Função Auxiliar para Carregamento Resiliente de Imagens Imgur -->
+    <script>
+        function handleImgurFallback(imgElement, imgurId, labelText) {
+            const currentAttempt = parseInt(imgElement.dataset.attempt || '0', 10);
+            if (currentAttempt === 0) {
+                imgElement.dataset.attempt = '1';
+                imgElement.src = 'https://i.imgur.com/' + imgurId + '.jpg';
+            } else if (currentAttempt === 1) {
+                imgElement.dataset.attempt = '2';
+                imgElement.src = 'https://i.imgur.com/' + imgurId + '.jpeg';
+            } else {
+                imgElement.onerror = null;
+                imgElement.src = 'https://placehold.co/800x450/0D0D0D/FF7A00?text=' + encodeURIComponent(labelText);
+            }
+        }
+    </script>
+</head>
+<body class="antialiased selection:bg-brandOrange selection:text-white">
+
+    <!-- =====================================================================
+         TOPO FIXO COM LOGOTIPOS (CLIENTE CENTRALIZADO + V4 À DIREITA)
+         ===================================================================== -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-[#0D0D0D]/95 backdrop-blur-md border-b border-neutral-800 shadow-xl transition-all duration-300">
+        <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 sm:h-24 grid grid-cols-3 items-center">
+            
+            <!-- Coluna Esquerda (Espaçador para manter centralização exata do logo do cliente) -->
+            <div></div>
+
+            <!-- Coluna Central: Logotipo do Cliente FIXA MARCA Centralizado -->
+            <div class="flex justify-center items-center">
+                <a href="#hero-section" title="FIXA MARCA" class="block transition-transform hover:scale-105">
+                    <img 
+                        src="https://i.imgur.com/4rCjjM1.png" 
+                        alt="Logotipo FIXA MARCA" 
+                        onerror="handleImgurFallback(this, '4rCjjM1', 'FIXA MARCA')"
+                        class="h-11 sm:h-14 md:h-16 w-auto object-contain"
+                    >
+                </a>
+            </div>
+
+            <!-- Coluna Direita: Logotipo V4 Silva Anchieta & Co ao lado direito -->
+            <div class="flex justify-end items-center">
+                <img 
+                    src="https://i.imgur.com/jmzaox0.png" 
+                    alt="Logotipo V4 Silva Anchieta & Co" 
+                    onerror="handleImgurFallback(this, 'jmzaox0', 'V4 Silva Anchieta & Co')"
+                    class="h-8 sm:h-11 md:h-12 w-auto object-contain"
+                >
+            </div>
+
+        </div>
+    </header>
+
+    <!-- Espaçador para compensar o Header Fixo -->
+    <div class="h-20 sm:h-24 bg-[#000000]"></div>
+
+    <!-- =====================================================================
+         SESSÃO 1: HERO COM ANIMAÇÃO DE REDE EM PARTÍCULAS NO FUNDO (#000000)
+         ===================================================================== -->
+    <section id="hero-section" class="relative min-h-[82vh] flex items-center justify-center px-4 sm:px-6 lg:px-8 py-24">
+        <!-- Canvas da Animação de Rede -->
+        <canvas id="hero-canvas"></canvas>
+
+        <!-- Vinheta radial suave para leitura cristalina -->
+        <div class="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/80 pointer-events-none z-[2]"></div>
+
+        <!-- Conteúdo Sobreposto -->
+        <div class="relative z-[3] w-full max-w-5xl mx-auto text-center">
+            <div class="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-brandOrange/15 border border-brandOrange/50 text-brandOrange font-bold uppercase tracking-widest text-xs sm:text-sm mb-8 shadow-lg">
+                <i class="fa-solid fa-flag-checkered"></i>
+                <span>Entrega Final</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-white leading-tight tracking-tight drop-shadow-md">
+                Diagnóstico e Planejamento de <span class="text-brandOrange">Marketing e Vendas</span>
+            </h1>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         SESSÃO 2: LINHA DO TEMPO VISUAL (#FFFFFF)
+         "TUDO QUE VOCÊ APRENDEU NO PROJETO" / "ETAPAS DE ESTUDO DESSE PROJETO"
+         ===================================================================== -->
+    <section id="linha-do-tempo" class="bg-brandWhite py-20 sm:py-28 px-4 sm:px-6 lg:px-8 border-b border-neutral-200">
+        <div class="w-full max-w-7xl mx-auto">
+            
+            <!-- Cabeçalho da Sessão -->
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="inline-block px-4 py-1.5 rounded-full bg-neutral-100 border border-neutral-300 text-brandDark font-bold text-xs uppercase tracking-widest mb-3">
+                    ETAPAS DE ESTUDO DESSE PROJETO
+                </span>
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-brandDark tracking-tight">
+                    TUDO QUE VOCÊ APRENDEU NO PROJETO
+                </h2>
+                <div class="w-24 h-1.5 bg-brandOrange rounded-full mx-auto mt-5"></div>
+            </div>
+
+            <!-- Linha do Tempo Visual (Horizontal em Desktop / Vertical conectada em Mobile) -->
+            <div class="relative">
+                <!-- Linha conectora Horizontal Desktop -->
+                <div class="hidden lg:block absolute top-1/2 left-6 right-6 h-1.5 bg-neutral-200 -translate-y-1/2 rounded-full z-0">
+                    <div class="h-full w-full bg-gradient-to-r from-neutral-400 via-neutral-600 to-brandOrange rounded-full"></div>
+                </div>
+
+                <!-- Linha conectora Vertical Mobile/Tablet -->
+                <div class="lg:hidden absolute top-6 bottom-6 left-8 w-1 bg-gradient-to-b from-neutral-300 via-neutral-500 to-brandOrange rounded-full z-0"></div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-5 relative z-10 items-stretch">
+                    
+                    <!-- Etapa 1 -->
+                    <div class="relative pl-20 lg:pl-0 flex flex-col">
+                        <div class="lg:mx-auto mb-0 lg:mb-5 absolute left-3 top-6 lg:static w-11 h-11 rounded-full bg-brandDark text-white border-4 border-white shadow-md flex items-center justify-center font-bold text-sm z-10">
+                            01
+                        </div>
+                        <div class="bg-neutral-50 hover:bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm hover:shadow-md transition-all flex-1 flex flex-col justify-between">
+                            <div>
+                                <div class="w-10 h-10 rounded-xl bg-neutral-200/80 text-brandDark flex items-center justify-center mb-4">
+                                    <i class="fa-solid fa-rocket text-lg"></i>
+                                </div>
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-neutral-500 block mb-1">Semana 1</span>
+                                <h3 class="text-lg font-bold text-brandDark leading-snug">
+                                    Semana 1: Kick-Off e Oferta Principal
+                                </h3>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-neutral-200 flex items-center gap-1.5 text-xs font-semibold text-neutral-600">
+                                <i class="fa-solid fa-circle-check text-brandOrange"></i> Etapa Concluída
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Etapa 2 -->
+                    <div class="relative pl-20 lg:pl-0 flex flex-col">
+                        <div class="lg:mx-auto mb-0 lg:mb-5 absolute left-3 top-6 lg:static w-11 h-11 rounded-full bg-brandDark text-white border-4 border-white shadow-md flex items-center justify-center font-bold text-sm z-10">
+                            02
+                        </div>
+                        <a href="#semana-2" class="bg-neutral-50 hover:bg-white rounded-2xl p-6 border border-neutral-200 hover:border-brandOrange shadow-sm hover:shadow-md transition-all flex-1 flex flex-col justify-between group">
+                            <div>
+                                <div class="w-10 h-10 rounded-xl bg-neutral-200/80 group-hover:bg-brandOrange/15 text-brandDark group-hover:text-brandOrange flex items-center justify-center mb-4 transition-colors">
+                                    <i class="fa-solid fa-compass text-lg"></i>
+                                </div>
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-neutral-500 block mb-1">Semana 2</span>
+                                <h3 class="text-lg font-bold text-brandDark leading-snug">
+                                    Semana 2: Pesquisa de Mercado & Posicionamento
+                                </h3>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-neutral-200 flex items-center gap-1.5 text-xs font-semibold text-neutral-600">
+                                <i class="fa-solid fa-circle-check text-brandOrange"></i> Ver Diagnóstico
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- Etapa 3 -->
+                    <div class="relative pl-20 lg:pl-0 flex flex-col">
+                        <div class="lg:mx-auto mb-0 lg:mb-5 absolute left-3 top-6 lg:static w-11 h-11 rounded-full bg-brandDark text-white border-4 border-white shadow-md flex items-center justify-center font-bold text-sm z-10">
+                            03
+                        </div>
+                        <a href="#semana-3" class="bg-neutral-50 hover:bg-white rounded-2xl p-6 border border-neutral-200 hover:border-brandOrange shadow-sm hover:shadow-md transition-all flex-1 flex flex-col justify-between group">
+                            <div>
+                                <div class="w-10 h-10 rounded-xl bg-neutral-200/80 group-hover:bg-brandOrange/15 text-brandDark group-hover:text-brandOrange flex items-center justify-center mb-4 transition-colors">
+                                    <i class="fa-solid fa-bullhorn text-lg"></i>
+                                </div>
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-neutral-500 block mb-1">Semana 3</span>
+                                <h3 class="text-lg font-bold text-brandDark leading-snug">
+                                    Semana 3: Diagnóstico de Marketing
+                                </h3>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-neutral-200 flex items-center gap-1.5 text-xs font-semibold text-neutral-600">
+                                <i class="fa-solid fa-circle-check text-brandOrange"></i> Ver Diagnóstico
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- Etapa 4 -->
+                    <div class="relative pl-20 lg:pl-0 flex flex-col">
+                        <div class="lg:mx-auto mb-0 lg:mb-5 absolute left-3 top-6 lg:static w-11 h-11 rounded-full bg-brandDark text-white border-4 border-white shadow-md flex items-center justify-center font-bold text-sm z-10">
+                            04
+                        </div>
+                        <a href="#semana-4" class="bg-neutral-50 hover:bg-white rounded-2xl p-6 border border-neutral-200 hover:border-brandOrange shadow-sm hover:shadow-md transition-all flex-1 flex flex-col justify-between group">
+                            <div>
+                                <div class="w-10 h-10 rounded-xl bg-neutral-200/80 group-hover:bg-brandOrange/15 text-brandDark group-hover:text-brandOrange flex items-center justify-center mb-4 transition-colors">
+                                    <i class="fa-solid fa-comments-dollar text-lg"></i>
+                                </div>
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-neutral-500 block mb-1">Semana 4</span>
+                                <h3 class="text-lg font-bold text-brandDark leading-snug">
+                                    Semana 4: Diagnóstico de Comercial
+                                </h3>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-neutral-200 flex items-center gap-1.5 text-xs font-semibold text-neutral-600">
+                                <i class="fa-solid fa-circle-check text-brandOrange"></i> Ver Diagnóstico
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- Etapa 5: DESTAQUE ESPECIAL ("Plano de Marketing e Vendas") -->
+                    <div class="relative pl-20 lg:pl-0 flex flex-col lg:-mt-4">
+                        <div class="lg:mx-auto mb-0 lg:mb-5 absolute left-2 top-6 lg:static w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-brandOrange text-white border-4 border-brandDark shadow-xl flex items-center justify-center font-black text-base z-10">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <a href="#artefatos" class="timeline-highlight bg-brandDark text-white rounded-2xl p-6 sm:p-7 border-2 border-brandOrange flex-1 flex flex-col justify-between transform lg:scale-105 transition-transform">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-4">
+                                    <div class="w-11 h-11 rounded-xl bg-brandOrange text-white flex items-center justify-center shadow-md">
+                                        <i class="fa-solid fa-star text-lg"></i>
+                                    </div>
+                                    <span class="px-3 py-1 rounded-full bg-brandOrange text-white text-[11px] font-black uppercase tracking-wider">
+                                        Entrega Atual
+                                    </span>
+                                </div>
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-brandOrange block mb-1">Semana 5</span>
+                                <h3 class="text-xl font-black text-white leading-snug">
+                                    Semana 5: Plano de Marketing e Vendas
+                                </h3>
+                            </div>
+                            <div class="mt-5 pt-3 border-t border-neutral-800 flex items-center justify-between text-xs font-bold text-brandOrange">
+                                <span>Execução & Escala</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </div>
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         SESSÃO 3: NOSSO NORTE (#0D0D0D)
+         ===================================================================== -->
+    <section id="nosso-norte" class="bg-brandDark text-white py-20 sm:py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+        <!-- Elemento decorativo geométrico sutil -->
+        <div class="absolute -right-24 -top-24 w-96 h-96 rounded-full bg-brandOrange/10 blur-3xl pointer-events-none"></div>
+
+        <div class="w-full max-w-5xl mx-auto relative z-10">
+            <div class="space-y-6 text-center">
+                <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-brandOrange/20 border border-brandOrange text-brandOrange font-extrabold text-sm tracking-wider uppercase">
+                    <i class="fa-solid fa-compass"></i>
+                    <span>NOSSO NORTE:</span>
+                </div>
+
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-neutral-200 leading-snug">
+                    Qual o principal objetivo que deseja alcançar com a V4 Company?
+                </h2>
+
+                <div class="p-6 sm:p-10 rounded-2xl bg-neutral-900/90 border-l-4 border-brandOrange shadow-2xl text-left">
+                    <p class="text-xl sm:text-2xl md:text-3xl font-bold text-white leading-relaxed">
+                        Estruturar uma oferta clara para o mercado para ganhar market Share e conseguir aumentar o faturamento atual em pelo menos <span class="text-brandOrange underline decoration-brandOrange/50 underline-offset-4">50%</span>.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         SESSÃO 4: 2ª SEMANA - PESQUISA DE MERCADO & POSICIONAMENTO (#F4F4F5)
+         ===================================================================== -->
+    <section id="semana-2" class="bg-[#F4F4F5] py-20 sm:py-28 px-4 sm:px-6 lg:px-8 border-b border-neutral-200">
+        <div class="w-full max-w-7xl mx-auto">
+            
+            <!-- Cabeçalho da Sessão -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+                <div>
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brandDark text-brandOrange font-bold text-xs uppercase tracking-wider mb-3">
+                        <i class="fa-solid fa-magnifying-glass-location"></i> Etapa 02
+                    </span>
+                    <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-brandDark tracking-tight">
+                        2ª semana - Pesquisa de Mercado & Posicionamento
+                    </h2>
+                </div>
+            </div>
+
+            <!-- Cards dos 3 Fatos & Planos de Ação (100% do Conteúdo) -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+                
+                <!-- Fato 1 -->
+                <div class="bg-white rounded-3xl border border-neutral-200 shadow-sm hover:shadow-xl transition-all overflow-hidden flex flex-col justify-between">
+                    <div class="p-7 sm:p-8">
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="px-3.5 py-1 rounded-full bg-neutral-100 text-brandDark font-extrabold text-xs uppercase tracking-wider">
+                                Fato 1
+                            </span>
+                            <i class="fa-solid fa-layer-group text-neutral-400 text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-black text-brandDark mb-3">
+                            Fato 1: Pressão das gráficas online
+                        </h3>
+                        <p class="text-neutral-600 leading-relaxed text-base">
+                            Setor commoditizado; Printi e 360imprimir têm 3.000 anúncios cada no Google.
+                        </p>
+                    </div>
+                    <div class="bg-brandDark text-white p-7 sm:p-8 border-t-4 border-brandOrange">
+                        <div class="flex items-center gap-2 text-brandOrange font-extrabold text-xs uppercase tracking-widest mb-2">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>PLANO DE AÇÃO</span>
+                        </div>
+                        <p class="text-neutral-100 font-medium leading-relaxed text-sm sm:text-base">
+                            Defender o preço com o que a gráfica online não entrega: instalação local, visita técnica e atendimento num só contato.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Fato 2 -->
+                <div class="bg-white rounded-3xl border border-neutral-200 shadow-sm hover:shadow-xl transition-all overflow-hidden flex flex-col justify-between">
+                    <div class="p-7 sm:p-8">
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="px-3.5 py-1 rounded-full bg-neutral-100 text-brandDark font-extrabold text-xs uppercase tracking-wider">
+                                Fato 2
+                            </span>
+                            <i class="fa-solid fa-chess-knight text-neutral-400 text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-black text-brandDark mb-3">
+                            Fato 2: Território de posicionamento livre
+                        </h3>
+                        <p class="text-neutral-600 leading-relaxed text-base">
+                            Concorrentes ocupam tradição, premium, velocidade.
+                        </p>
+                    </div>
+                    <div class="bg-brandDark text-white p-7 sm:p-8 border-t-4 border-brandOrange">
+                        <div class="flex items-center gap-2 text-brandOrange font-extrabold text-xs uppercase tracking-widest mb-2">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>PLANO DE AÇÃO</span>
+                        </div>
+                        <p class="text-neutral-100 font-medium leading-relaxed text-sm sm:text-base">
+                            Adotar a PUV "Do cartão à fachada. Sua marca pronta e instalada num só contato" na bio, nos anúncios, na página e nas propostas.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Fato 3 -->
+                <div class="bg-white rounded-3xl border border-neutral-200 shadow-sm hover:shadow-xl transition-all overflow-hidden flex flex-col justify-between">
+                    <div class="p-7 sm:p-8">
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="px-3.5 py-1 rounded-full bg-neutral-100 text-brandDark font-extrabold text-xs uppercase tracking-wider">
+                                Fato 3
+                            </span>
+                            <i class="fa-solid fa-star text-brandOrange text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-black text-brandDark mb-3">
+                            Fato 3: Maior prova social do segmento
+                        </h3>
+                        <p class="text-neutral-600 leading-relaxed text-base">
+                            Nota 4,8 com 512 avaliações, contra 163 da Michelin, a segunda colocada.
+                        </p>
+                    </div>
+                    <div class="bg-brandDark text-white p-7 sm:p-8 border-t-4 border-brandOrange">
+                        <div class="flex items-center gap-2 text-brandOrange font-extrabold text-xs uppercase tracking-widest mb-2">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>PLANO DE AÇÃO</span>
+                        </div>
+                        <p class="text-neutral-100 font-medium leading-relaxed text-sm sm:text-base">
+                            Conferir a nota atual no Maps e colocá-la no título dos anúncios, na página, na bio e na proposta comercial.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Botão (Mesma Aba conforme solicitado) -->
+            <div class="text-center">
+                <a href="https://orssoluan.github.io/fixamarca/pesquisa.html" target="_self" class="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-brandOrange hover:bg-[#e06b00] text-white font-extrabold text-base sm:text-lg shadow-lg shadow-brandOrange/30 hover:shadow-xl hover:-translate-y-0.5 transition-all">
+                    <i class="fa-solid fa-file-lines"></i>
+                    <span>Clique para acessar o material</span>
+                    <i class="fa-solid fa-arrow-right text-sm"></i>
+                </a>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         SESSÃO 5: 3ª SEMANA - DIAGNÓSTICO MARKETING (#FFFFFF)
+         ===================================================================== -->
+    <section id="semana-3" class="bg-brandWhite py-20 sm:py-28 px-4 sm:px-6 lg:px-8 border-b border-neutral-200">
+        <div class="w-full max-w-7xl mx-auto">
+            
+            <!-- Cabeçalho -->
+            <div class="mb-12">
+                <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brandOrange/15 text-brandOrange font-bold text-xs uppercase tracking-wider mb-3">
+                    <i class="fa-solid fa-bullhorn"></i> Etapa 03
+                </span>
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-brandDark tracking-tight">
+                    3ª semana - Diagnóstico Marketing
+                </h2>
+            </div>
+
+            <!-- Grid dos 10 Fatos & Planos de Ação (100% do Conteúdo) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 mb-12">
+
+                <!-- Fato 01 -->
+                <div class="rounded-2xl border border-neutral-200 bg-neutral-50 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-brandDark text-brandOrange font-black text-xs flex items-center justify-center shrink-0">01</span>
+                            <h3 class="text-lg font-black text-brandDark">Fato 01: Mídia parada e sem medição</h3>
+                        </div>
+                        <p class="text-neutral-600 text-sm sm:text-base pl-12">Google Ads parado desde dez/2025</p>
+                    </div>
+                    <div class="bg-white p-6 border-t border-neutral-200 border-l-4 border-l-brandOrange">
+                        <span class="text-xs font-black uppercase tracking-wider text-brandOrange block mb-1">PLANO DE AÇÃO</span>
+                        <p class="text-brandDark font-medium text-sm sm:text-base">Regularizar o saldo e criar a página com GTM e GA4, medindo conversão principal</p>
+                    </div>
+                </div>
+
+                <!-- Fato 02 -->
+                <div class="rounded-2xl border border-neutral-200 bg-neutral-50 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-brandDark text-brandOrange font-black text-xs flex items-center justify-center shrink-0">02</span>
+                            <h3 class="text-lg font-black text-brandDark">Fato 02: Verba presa no termo genérico</h3>
+                        </div>
+                        <p class="text-neutral-600 text-sm sm:text-base pl-12">"Gráfica piracicaba" levou 78% da verba; "banner piracicaba" converteu a R$ 4,50.</p>
+                    </div>
+                    <div class="bg-white p-6 border-t border-neutral-200 border-l-4 border-l-brandOrange">
+                        <span class="text-xs font-black uppercase tracking-wider text-brandOrange block mb-1">PLANO DE AÇÃO</span>
+                        <p class="text-brandDark font-medium text-sm sm:text-base">Separar a conta em campanhas por produto (institucional, adesivos, fachadas, banners e impressos).</p>
+                    </div>
+                </div>
+
+                <!-- Fato 03 -->
+                <div class="rounded-2xl border border-neutral-200 bg-neutral-50 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-brandDark text-brandOrange font-black text-xs flex items-center justify-center shrink-0">03</span>
+                            <h3 class="text-lg font-black text-brandDark">Fato 03: Desperdício sem negativas</h3>
+                        </div>
+                        <p class="text-neutral-600 text-sm sm:text-base pl-12">Nenhuma palavra negativa; 127 termos gastaram R$ 486 sem converter.</p>
+                    </div>
+                    <div class="bg-white p-6 border-t border-neutral-200 border-l-4 border-l-brandOrange">
+                        <span class="text-xs font-black uppercase tracking-wider text-brandOrange block mb-1">PLANO DE AÇÃO</span>
+                        <p class="text-brandDark font-medium text-sm sm:text-base">Incluir negativas (xerox, copiadora, concorrentes, termos informacionais), desligar o AI Max e revisar os termos toda semana no primeiro mês.</p>
+                    </div>
+                </div>
+
+                <!-- Fato 04 -->
+                <div class="rounded-2xl border border-neutral-200 bg-neutral-50 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-brandDark text-brandOrange font-black text-xs flex items-center justify-center shrink-0">04</span>
+                            <h3 class="text-lg font-black text-brandDark">Fato 04: Fachada sem anúncio</h3>
+                        </div>
+                        <p class="text-neutral-600 text-sm sm:text-base pl-12">Fachadas são 10% do faturamento e receberam R$ 8 de verba (3S, jul–dez/2025).</p>
+                    </div>
+                    <div class="bg-white p-6 border-t border-neutral-200 border-l-4 border-l-brandOrange">
+                        <span class="text-xs font-black uppercase tracking-wider text-brandOrange block mb-1">PLANO DE AÇÃO</span>
+                        <p class="text-brandDark font-medium text-sm sm:text-base">Criar campanha de fachadas e ACM num raio de 30 km (Limeira, Americana, Rio Claro e Santa Bárbara) e usar o Meta para gerar demanda.</p>
+                    </div>
+                </div>
+
+                <!-- Fato 05 -->
+                <div class="rounded-2xl border border-neutral-200 bg-neutral-50 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-brandDark text-brandOrange font-black text-xs flex items-center justify-center shrink-0">05</span>
+                            <h3 class="text-lg font-black text-brandDark">Fato 05: Adesivos subexplorados</h3>
+                        </div>
+                        <p class="text-neutral-600 text-sm sm:text-base pl-12">Adesivos são 40% do faturamento e receberam só R$ 475 em anúncios.</p>
+                    </div>
+                    <div class="bg-white p-6 border-t border-neutral-200 border-l-4 border-l-brandOrange">
+                        <span class="text-xs font-black uppercase tracking-wider text-brandOrange block mb-1">PLANO DE AÇÃO</span>
+                        <p class="text-brandDark font-medium text-sm sm:text-base">Dar campanha própria aos adesivos, incluindo adesivo para carro e frotas, com a prova social no título.</p>
+                    </div>
+                </div>
+
+                <!-- Fato 06 -->
+                <div class="rounded-2xl border border-neutral-200 bg-neutral-50 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-brandDark text-brandOrange font-black text-xs flex items-center justify-center shrink-0">06</span>
+                            <h3 class="text-lg font-black text-brandDark">Fato 06: Duas marcas confundem Google e IA</h3>
+                        </div>
+                        <p class="text-neutral-600 text-sm sm:text-base pl-12">O ChatGPT descreve a empresa como gráfica de panfletos; o NAP diverge entre canais</p>
+                    </div>
+                    <div class="bg-white p-6 border-t border-neutral-200 border-l-4 border-l-brandOrange">
+                        <span class="text-xs font-black uppercase tracking-wider text-brandOrange block mb-1">PLANO DE AÇÃO</span>
+                        <p class="text-brandDark font-medium text-sm sm:text-base">Seguir o cronograma de transição: renomear o WhatsApp, corrigir Facebook, YouTube e diretórios e trocar o nome no Perfil do Google.</p>
+                    </div>
+                </div>
+
+                <!-- Fato 07 -->
+                <div class="rounded-2xl border border-neutral-200 bg-neutral-50 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-brandDark text-brandOrange font-black text-xs flex items-center justify-center shrink-0">07</span>
+                            <h3 class="text-lg font-black text-brandDark">Fato 07: Sem site próprio</h3>
+                        </div>
+                        <p class="text-neutral-600 text-sm sm:text-base pl-12">Os anúncios levavam ao bio.site da Cia do Panfleto, sem formulário nem rastreio.</p>
+                    </div>
+                    <div class="bg-white p-6 border-t border-neutral-200 border-l-4 border-l-brandOrange">
+                        <span class="text-xs font-black uppercase tracking-wider text-brandOrange block mb-1">PLANO DE AÇÃO</span>
+                        <p class="text-brandDark font-medium text-sm sm:text-base">Publicar a LP da Fixa Marca no domínio próprio, vinculá-la ao Perfil do Google e trocar o link da bio por ela.</p>
+                    </div>
+                </div>
+
+                <!-- Fato 08 -->
+                <div class="rounded-2xl border border-neutral-200 bg-neutral-50 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-brandDark text-brandOrange font-black text-xs flex items-center justify-center shrink-0">08</span>
+                            <h3 class="text-lg font-black text-brandDark">Fato 08: Invisível nas buscas de maior ticket</h3>
+                        </div>
+                        <p class="text-neutral-600 text-sm sm:text-base pl-12">"Comunicação visual" aparece em 33º e "fachada em ACM" não aparece no Maps.</p>
+                    </div>
+                    <div class="bg-white p-6 border-t border-neutral-200 border-l-4 border-l-brandOrange">
+                        <span class="text-xs font-black uppercase tracking-wider text-brandOrange block mb-1">PLANO DE AÇÃO</span>
+                        <p class="text-brandDark font-medium text-sm sm:text-base">Icentivar avaliação no Perfil do Google, publicar fotos de instalações toda semana e criar páginas por serviço.</p>
+                    </div>
+                </div>
+
+                <!-- Fato 09 -->
+                <div class="rounded-2xl border border-neutral-200 bg-neutral-50 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-brandDark text-brandOrange font-black text-xs flex items-center justify-center shrink-0">09</span>
+                            <h3 class="text-lg font-black text-brandDark">Fato 09: Instagram abaixo do benchmark</h3>
+                        </div>
+                        <p class="text-neutral-600 text-sm sm:text-base pl-12">1.791 seguidores e posts esparsos; o benchmark é de 5 a 13 posts/mês.</p>
+                    </div>
+                    <div class="bg-white p-6 border-t border-neutral-200 border-l-4 border-l-brandOrange">
+                        <span class="text-xs font-black uppercase tracking-wider text-brandOrange block mb-1">PLANO DE AÇÃO</span>
+                        <p class="text-brandDark font-medium text-sm sm:text-base">Publicar de 5 a 13 posts por mês, 90% Reels de instalação marcando os clientes, com a bio reescrita e um post institucional fixado.</p>
+                    </div>
+                </div>
+
+                <!-- Fato 10 -->
+                <div class="rounded-2xl border border-neutral-200 bg-neutral-50 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="w-9 h-9 rounded-xl bg-brandDark text-brandOrange font-black text-xs flex items-center justify-center shrink-0">10</span>
+                            <h3 class="text-lg font-black text-brandDark">Fato 10: Meta Ads sem acesso</h3>
+                        </div>
+                        <p class="text-neutral-600 text-sm sm:text-base pl-12">Sem acesso à conta do Meta e nenhum anúncio ativo na Biblioteca de Anúncios.</p>
+                    </div>
+                    <div class="bg-white p-6 border-t border-neutral-200 border-l-4 border-l-brandOrange">
+                        <span class="text-xs font-black uppercase tracking-wider text-brandOrange block mb-1">PLANO DE AÇÃO</span>
+                        <p class="text-brandDark font-medium text-sm sm:text-base">Recuperar a conta antiga ou criar uma nova no Business da Fixa Marca, com pixel e API de Conversões instalados.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Botão (Mesma Aba conforme solicitado) -->
+            <div class="text-center">
+                <a href="https://orssoluan.github.io/fixamarca/marketing" target="_self" class="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-brandDark hover:bg-brandOrange text-white font-extrabold text-base sm:text-lg shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Clique para acessar o material</span>
+                    <i class="fa-solid fa-arrow-right text-sm"></i>
+                </a>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         SESSÃO 6: 4ª SEMANA - DIAGNÓSTICO COMERCIAL (#141414)
+         ===================================================================== -->
+    <section id="semana-4" class="bg-[#141414] text-white py-20 sm:py-28 px-4 sm:px-6 lg:px-8">
+        <div class="w-full max-w-7xl mx-auto">
+            
+            <!-- Cabeçalho -->
+            <div class="mb-12">
+                <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brandOrange text-white font-bold text-xs uppercase tracking-wider mb-3">
+                    <i class="fa-solid fa-handshake-simple"></i> Etapa 04
+                </span>
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
+                    4ª semana - Diagnóstico Comercial
+                </h2>
+            </div>
+
+            <!-- Grid dos Fatos Comerciais (100% do Conteúdo Original Preservado) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 mb-12">
+
+                <!-- Fato 01 -->
+                <div class="rounded-2xl bg-neutral-900 border border-neutral-800 overflow-hidden flex flex-col justify-between hover:border-brandOrange/60 transition-colors">
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="px-3 py-1 rounded-lg bg-brandOrange/20 text-brandOrange font-black text-xs">Fato 01</span>
+                            <h3 class="text-lg font-bold text-white">Fato 01: Meta diária sem plano</h3>
+                        </div>
+                        <p class="text-neutral-300 text-sm sm:text-base">Média de 16 pedidos/dia contra a meta citada de 20, sem ação definida.</p>
+                    </div>
+                    <div class="bg-black/60 p-6 border-t border-neutral-800 border-l-4 border-l-brandOrange">
+                        <span class="text-xs font-black uppercase tracking-wider text-brandOrange block mb-1">PLANO DE AÇÃO</span>
+                        <p class="text-neutral-100 text-sm sm:text-base">Quando o dia fechar abaixo de 20 pedidos, acionar a lista de recorrentes.</p>
+                    </div>
+                </div>
+
+                <!-- Fato 02 -->
+                <div class="rounded-2xl bg-neutral-900 border border-neutral-800 overflow-hidden flex flex-col justify-between hover:border-brandOrange/60 transition-colors">
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="px-3 py-1 rounded-lg bg-brandOrange/20 text-brandOrange font-black text-xs">Fato 02</span>
+                            <h3 class="text-lg font-bold text-white">Fato 02: Orçamento preso no dono</h3>
+                        </div>
+                        <p class="text-neutral-300 text-sm sm:text-base">3 a 4 orçamentos/dia fora da tabela esperam quase 1 dia pelo Leandro.</p>
+                    </div>
+                    <div class="bg-black/60 p-6 border-t border-neutral-800 border-l-4 border-l-brandOrange">
+                        <span class="text-xs font-black uppercase tracking-wider text-brandOrange block mb-1">PLANO DE AÇÃO</span>
+                        <p class="text-neutral-100 text-sm sm:text-base">Criar regra de preço por medida, começando por calendário de mesa e placa luminosa.</p>
+                    </div>
+                </div>
+
+                <!-- Fato 03 (Dois números e BotConversa) -->
+                <div class="rounded-2xl bg-neutral-900 border border-neutral-800 overflow-hidden flex flex-col justify-between hover:border-brandOrange/60 transition-colors">
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="px-3 py-1 rounded-lg bg-brandOrange/20 text-brandOrange font-black text-xs">Fato 03</span>
+                            <h3 class="text-lg font-bold text-white">Fato 03: Dois números e BotConversa mal configurado</h3>
+                        </div>
+                        <p class="text-neutral-300 text-sm sm:text-base">O bot com IA manda textos longos, e a Sara pausa e responde à mão.</p>
+                    </div>
+                    <div class="bg-black/60 p-6 border-t border-neutral-800 border-l-4 border-l-brandOrange">
+                        <span class="text-xs font-black uppercase tracking-wider text-brandOrange block mb-1">PLANO DE AÇÃO</span>
+                        <p class="text-neutral-100 text-sm sm:text-base">Migrar para um único número no BotConversa, avisar a base da troca e reescrever o bot em frases curtas como se fosse humano escrevendo.</p>
+                    </div>
+                </div>
+
+                <!-- Fato 03 (Follow-up em papel) -->
+                <div class="rounded-2xl bg-neutral-900 border border-neutral-800 overflow-hidden flex flex-col justify-between hover:border-brandOrange/60 transition-colors">
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="px-3 py-1 rounded-lg bg-brandOrange/20 text-brandOrange font-black text-xs">Fato 03</span>
+                            <h3 class="text-lg font-bold text-white">Fato 03: Follow-up em papel</h3>
+                        </div>
+                        <p class="text-neutral-300 text-sm sm:text-base">Quem "vai pensar" é anotado em papel e só recebe cobrança na sexta.</p>
+                    </div>
+                    <div class="bg-black/60 p-6 border-t border-neutral-800 border-l-4 border-l-brandOrange">
+                        <span class="text-xs font-black uppercase tracking-wider text-brandOrange block mb-1">PLANO DE AÇÃO</span>
+                        <p class="text-neutral-100 text-sm sm:text-base">Criar a coluna "Aguardando" no BotConversa, com disparo automático em D+1 e D+2, ideia já aprovada pela Sara.</p>
+                    </div>
+                </div>
+
+                <!-- Fato 04 -->
+                <div class="rounded-2xl bg-neutral-900 border border-neutral-800 overflow-hidden flex flex-col justify-between hover:border-brandOrange/60 transition-colors">
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="px-3 py-1 rounded-lg bg-brandOrange/20 text-brandOrange font-black text-xs">Fato 04</span>
+                            <h3 class="text-lg font-bold text-white">Fato 04: Preço é a principal objeção</h3>
+                        </div>
+                        <p class="text-neutral-300 text-sm sm:text-base">Dos ~4 que travam no preço, ~2 fecham com desconto de 5 a 7% (4S).</p>
+                    </div>
+                    <div class="bg-black/60 p-6 border-t border-neutral-800 border-l-4 border-l-brandOrange">
+                        <span class="text-xs font-black uppercase tracking-wider text-brandOrange block mb-1">PLANO DE AÇÃO</span>
+                        <p class="text-neutral-100 text-sm sm:text-base">Definir com o Leandro a política de desconto e a validade do orçamento, e usar prova social e instalação antes de baixar o preço.</p>
+                    </div>
+                </div>
+
+                <!-- Fato 05 -->
+                <div class="rounded-2xl bg-neutral-900 border border-neutral-800 overflow-hidden flex flex-col justify-between hover:border-brandOrange/60 transition-colors">
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="px-3 py-1 rounded-lg bg-brandOrange/20 text-brandOrange font-black text-xs">Fato 05</span>
+                            <h3 class="text-lg font-bold text-white">Fato 05: Reativação com baixa conversão</h3>
+                        </div>
+                        <p class="text-neutral-300 text-sm sm:text-base">De 30 contatos, ~5 atendem e ~2 pedem orçamento; muitos acham que é golpe.</p>
+                    </div>
+                    <div class="bg-black/60 p-6 border-t border-neutral-800 border-l-4 border-l-brandOrange">
+                        <span class="text-xs font-black uppercase tracking-wider text-brandOrange block mb-1">PLANO DE AÇÃO</span>
+                        <p class="text-neutral-100 text-sm sm:text-base">Incluir na lista o último produto comprado e a data, abrir o contato pelo WhatsApp citando essa compra.</p>
+                    </div>
+                </div>
+
+                <!-- Fato 06 -->
+                <div class="rounded-2xl bg-neutral-900 border border-neutral-800 overflow-hidden flex flex-col justify-between hover:border-brandOrange/60 transition-colors">
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="px-3 py-1 rounded-lg bg-brandOrange/20 text-brandOrange font-black text-xs">Fato 06</span>
+                            <h3 class="text-lg font-bold text-white">Fato 06: Luciana sem script</h3>
+                        </div>
+                        <p class="text-neutral-300 text-sm sm:text-base">Sem script nem consulta rápida de preço, até pedido simples vai para a Sara.</p>
+                    </div>
+                    <div class="bg-black/60 p-6 border-t border-neutral-800 border-l-4 border-l-brandOrange">
+                        <span class="text-xs font-black uppercase tracking-wider text-brandOrange block mb-1">PLANO DE AÇÃO</span>
+                        <p class="text-neutral-100 text-sm sm:text-base">Entregar script de reativação, tabela de preço de consulta rápida e regra clara de quando passar o cliente para a Sara.</p>
+                    </div>
+                </div>
+
+                <!-- Fato 07 -->
+                <div class="rounded-2xl bg-neutral-900 border border-neutral-800 overflow-hidden flex flex-col justify-between hover:border-brandOrange/60 transition-colors">
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="px-3 py-1 rounded-lg bg-brandOrange/20 text-brandOrange font-black text-xs">Fato 07</span>
+                            <h3 class="text-lg font-bold text-white">Fato 07: Nenhum indicador registrado</h3>
+                        </div>
+                        <p class="text-neutral-300 text-sm sm:text-base">Todos os números do funil são estimativas faladas, sem registro em sistema</p>
+                    </div>
+                    <div class="bg-black/60 p-6 border-t border-neutral-800 border-l-4 border-l-brandOrange">
+                        <span class="text-xs font-black uppercase tracking-wider text-brandOrange block mb-1">PLANO DE AÇÃO</span>
+                        <p class="text-neutral-100 text-sm sm:text-base">Registrar no BotConversa leads/dia, orçamentos, fechamentos, motivo de perda e tempo de resposta, com revisão semanal.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Botão (Mesma Aba conforme solicitado) -->
+            <div class="text-center">
+                <a href="https://drive.google.com/drive/folders/1Okgrv3DsPP99VD3OWJrmEkGWro1mNJYa" target="_self" class="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-brandOrange hover:bg-[#e06b00] text-white font-extrabold text-base sm:text-lg shadow-lg shadow-brandOrange/30 hover:shadow-xl hover:-translate-y-0.5 transition-all">
+                    <i class="fa-brands fa-google-drive"></i>
+                    <span>Clique para acessar o material</span>
+                    <i class="fa-solid fa-arrow-right text-sm"></i>
+                </a>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         SESSÃO 7: ARTEFATOS PARA EXECUÇÃO - BLOCO DE 5 CONTÊINERES (#F4F4F5)
+         ===================================================================== -->
+    <section id="artefatos" class="bg-[#F4F4F5] py-20 sm:py-28 px-4 sm:px-6 lg:px-8 border-b border-neutral-200">
+        <div class="w-full max-w-7xl mx-auto">
+            
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brandDark text-brandOrange font-bold text-xs uppercase tracking-widest mb-3">
+                    <i class="fa-solid fa-cubes"></i> Entregáveis Práticos
+                </span>
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-brandDark tracking-tight">
+                    Artefatos para execução:
+                </h2>
+                <p class="text-neutral-500 text-sm mt-3">Clique em qualquer imagem para ampliar em tela cheia</p>
+            </div>
+
+            <!-- Bloco de 5 Contêineres -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-8">
+
+                <!-- Contêiner 1: Criativos para anúncio (2 colunas em lg) -->
+                <div class="lg:col-span-2 bg-white rounded-3xl border border-neutral-200 shadow-md hover:shadow-xl transition-all overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="p-6 pb-4">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brandDark text-white text-xs font-bold mb-3">
+                                <i class="fa-solid fa-building-shield text-brandOrange"></i>
+                                Responsável principal Agência:
+                            </span>
+                            <h3 class="text-xl font-black text-brandDark">Criativos para anúncio</h3>
+                        </div>
+                        <div class="px-6">
+                            <div class="relative group cursor-pointer rounded-2xl overflow-hidden border border-neutral-200 bg-neutral-100 aspect-video" onclick="openImageModal(this.querySelector('img').src, 'Criativos para anúncio')">
+                                <img 
+                                    src="https://i.imgur.com/ZfGpY7Z.png" 
+                                    alt="Criativos para anúncio" 
+                                    onerror="handleImgurFallback(this, 'ZfGpY7Z', 'Criativos para Anúncio')"
+                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                >
+                                <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white font-bold text-sm gap-2">
+                                    <i class="fa-solid fa-magnifying-glass-plus"></i> Ampliar Imagem
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6 pt-5">
+                        <a href="https://drive.google.com/drive/folders/1mbZzCJFRNudS4md6oJCQfzCm_6Q-lUGg" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-brandOrange hover:bg-[#e06b00] text-white font-bold text-sm shadow-md transition-all">
+                            <i class="fa-solid fa-download"></i>
+                            <span>Baixar o material</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Contêiner 2: Landing Page (2 colunas em lg) -->
+                <div class="lg:col-span-2 bg-white rounded-3xl border border-neutral-200 shadow-md hover:shadow-xl transition-all overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="p-6 pb-4">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brandDark text-white text-xs font-bold mb-3">
+                                <i class="fa-solid fa-building-shield text-brandOrange"></i>
+                                Responsável principal Agência:
+                            </span>
+                            <h3 class="text-xl font-black text-brandDark">Landing Page</h3>
+                        </div>
+                        <div class="px-6">
+                            <div class="relative group cursor-pointer rounded-2xl overflow-hidden border border-neutral-200 bg-neutral-100 aspect-video" onclick="openImageModal(this.querySelector('img').src, 'Landing Page')">
+                                <img 
+                                    src="https://i.imgur.com/aMUNKNG.png" 
+                                    alt="Landing Page" 
+                                    onerror="handleImgurFallback(this, 'aMUNKNG', 'Landing Page Fixa Marca')"
+                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                >
+                                <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white font-bold text-sm gap-2">
+                                    <i class="fa-solid fa-magnifying-glass-plus"></i> Ampliar Imagem
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6 pt-5">
+                        <a href="https://fixamarca-lp.netlify.app/" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-brandOrange hover:bg-[#e06b00] text-white font-bold text-sm shadow-md transition-all">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            <span>Baixar o material</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Contêiner 3: Roadmap (2 colunas em lg) -->
+                <div class="lg:col-span-2 bg-white rounded-3xl border border-neutral-200 shadow-md hover:shadow-xl transition-all overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="p-6 pb-4">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brandDark text-white text-xs font-bold mb-3">
+                                <i class="fa-solid fa-building-shield text-brandOrange"></i>
+                                Responsável principal Agência:
+                            </span>
+                            <h3 class="text-xl font-black text-brandDark">Roadmap</h3>
+                        </div>
+                        <div class="px-6">
+                            <div class="relative group cursor-pointer rounded-2xl overflow-hidden border border-neutral-200 bg-neutral-100 aspect-video" onclick="openImageModal(this.querySelector('img').src, 'Roadmap')">
+                                <img 
+                                    src="https://i.imgur.com/7WPC9fd.png" 
+                                    alt="Roadmap" 
+                                    onerror="handleImgurFallback(this, '7WPC9fd', 'Roadmap')"
+                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                >
+                                <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white font-bold text-sm gap-2">
+                                    <i class="fa-solid fa-magnifying-glass-plus"></i> Ampliar Imagem
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6 pt-5">
+                        <button type="button" onclick="openImageModal(this.closest('.lg\\:col-span-2').querySelector('img').src, 'Roadmap')" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-brandDark hover:bg-neutral-800 text-white font-bold text-sm shadow-md transition-all">
+                            <i class="fa-solid fa-expand"></i>
+                            <span>Visualizar Roadmap Ampliado</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Contêiner 4: Manual de Copy (3 colunas em lg) -->
+                <div class="lg:col-span-3 bg-white rounded-3xl border border-neutral-200 shadow-md hover:shadow-xl transition-all overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="p-6 pb-4">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brandOrange/15 text-brandOrange border border-brandOrange/30 text-xs font-extrabold mb-3">
+                                <i class="fa-solid fa-people-arrows"></i>
+                                Responsável principal compartilhado Agência/ Fixa Marca:
+                            </span>
+                            <h3 class="text-xl font-black text-brandDark">Manual de Copy</h3>
+                        </div>
+                        <div class="px-6">
+                            <div class="relative group cursor-pointer rounded-2xl overflow-hidden border border-neutral-200 bg-neutral-100 aspect-video" onclick="openImageModal(this.querySelector('img').src, 'Manual de Copy')">
+                                <img 
+                                    src="https://i.imgur.com/9IlgLln.png" 
+                                    alt="Manual de Copy" 
+                                    onerror="handleImgurFallback(this, '9IlgLln', 'Manual de Copy')"
+                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                >
+                                <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white font-bold text-sm gap-2">
+                                    <i class="fa-solid fa-magnifying-glass-plus"></i> Ampliar Imagem
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6 pt-5">
+                        <a href="https://drive.google.com/file/d/1WyGwY-3mYjWDYdTU1chIUWtgsEyry3Ih/view" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-brandOrange hover:bg-[#e06b00] text-white font-bold text-sm shadow-md transition-all">
+                            <i class="fa-solid fa-file-pdf"></i>
+                            <span>Acessar Manual de Copy</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Contêiner 5: Playbook Comercial (3 colunas em lg) -->
+                <div class="md:col-span-2 lg:col-span-3 bg-white rounded-3xl border border-neutral-200 shadow-md hover:shadow-xl transition-all overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="p-6 pb-4">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neutral-900 text-brandOrange border border-brandOrange/40 text-xs font-extrabold mb-3">
+                                <i class="fa-solid fa-user-check"></i>
+                                Responsável principal compartilhado Fixa Marca:
+                            </span>
+                            <h3 class="text-xl font-black text-brandDark">Playbook Comercial</h3>
+                        </div>
+                        <div class="px-6">
+                            <div class="relative group cursor-pointer rounded-2xl overflow-hidden border border-neutral-200 bg-neutral-100 aspect-video" onclick="openImageModal(this.querySelector('img').src, 'Playbook Comercial')">
+                                <img 
+                                    src="https://i.imgur.com/lZ2ctPR.png" 
+                                    alt="Playbook Comercial" 
+                                    onerror="handleImgurFallback(this, 'lZ2ctPR', 'Playbook Comercial')"
+                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                >
+                                <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white font-bold text-sm gap-2">
+                                    <i class="fa-solid fa-magnifying-glass-plus"></i> Ampliar Imagem
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6 pt-5">
+                        <a href="https://drive.google.com/file/d/19-J3Z9163EfmNP6OIhzdJEKq8L1klDT5/view" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-brandOrange hover:bg-[#e06b00] text-white font-bold text-sm shadow-md transition-all">
+                            <i class="fa-solid fa-book-open"></i>
+                            <span>Acessar Playbook Comercial</span>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         SESSÃO 8: FORECAST / PROJEÇÃO (#0D0D0D)
+         ===================================================================== -->
+    <section id="forecast" class="bg-brandDark text-white py-20 sm:py-28 px-4 sm:px-6 lg:px-8">
+        <div class="w-full max-w-7xl mx-auto text-center">
+            
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brandOrange/20 border border-brandOrange text-brandOrange font-bold text-xs uppercase tracking-widest mb-4">
+                <i class="fa-solid fa-arrow-trend-up"></i> Visão Financeira & Metas
+            </span>
+            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight mb-10">
+                FORECAST / PROJEÇÃO
+            </h2>
+
+            <!-- Imagem do Forecast Respeitando Posição Acima do Botão -->
+            <div class="max-w-5xl mx-auto mb-10">
+                <div class="relative group cursor-pointer rounded-3xl overflow-hidden border-2 border-neutral-800 hover:border-brandOrange shadow-2xl bg-neutral-900 transition-all" onclick="openImageModal(this.querySelector('img').src, 'FORECAST / PROJEÇÃO')">
+                    <img 
+                        src="https://i.imgur.com/hSWMVk9.png" 
+                        alt="FORECAST / PROJEÇÃO" 
+                        onerror="handleImgurFallback(this, 'hSWMVk9', 'FORECAST / PROJEÇÃO')"
+                        class="w-full h-auto object-contain"
+                    >
+                    <div class="absolute bottom-4 right-4 px-4 py-2 rounded-xl bg-black/75 backdrop-blur-sm text-white text-xs font-bold flex items-center gap-2 border border-white/15">
+                        <i class="fa-solid fa-magnifying-glass-plus text-brandOrange"></i> Clique para ampliar
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botão Abaixo da Imagem -->
+            <div>
+                <a href="https://docs.google.com/spreadsheets/d/150Cdf6qDnh4yHBhuMbE32n3uoHqQS9RJ6Nrm4VTyqkA/edit?gid=0#gid=0" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-brandOrange hover:bg-[#e06b00] text-white font-extrabold text-base sm:text-lg shadow-lg shadow-brandOrange/30 hover:shadow-xl hover:-translate-y-0.5 transition-all">
+                    <i class="fa-solid fa-table"></i>
+                    <span>Clique para acessar o material</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-sm"></i>
+                </a>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         SESSÃO 9: CALENDÁRIO ESTRATÉGICO PARA OS PRÓXIMOS 6 MESES - GANTT (#FFFFFF)
+         ===================================================================== -->
+    <section id="calendario-gantt" class="bg-brandWhite py-20 sm:py-28 px-4 sm:px-6 lg:px-8 border-b border-neutral-200">
+        <div class="w-full max-w-7xl mx-auto">
+            
+            <div class="text-center max-w-3xl mx-auto mb-10">
+                <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-neutral-100 border border-neutral-300 text-brandDark font-bold text-xs uppercase tracking-widest mb-3">
+                    <i class="fa-solid fa-calendar-days text-brandOrange"></i> Cronograma de Implementação
+                </span>
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-black text-brandDark tracking-tight mb-4">
+                    Calendário Estratégico para os próximos 6 meses
+                </h2>
+                <p class="inline-flex items-center gap-2 text-sm font-semibold text-neutral-600 bg-orange-50 border border-brandOrange/30 px-4 py-2 rounded-full">
+                    <i class="fa-solid fa-hand-pointer text-brandOrange animate-bounce"></i>
+                    Clique sobre qualquer barra laranja do gráfico para abrir os detalhes completos da execução
+                </p>
+            </div>
+
+            <!-- Contêiner do Gráfico de Gantt Interativo -->
+            <div class="bg-white p-4 sm:p-8 rounded-3xl shadow-xl border border-neutral-200">
+                <div class="gantt-wrapper">
+                    <div class="gantt-chart">
+                        <div class="gantt-header topic">Ação / Tópico</div>
+                        <div class="gantt-header">Dezembro<br><small class="font-normal text-neutral-300">2026</small></div>
+                        <div class="gantt-header">Janeiro<br><small class="font-normal text-neutral-300">2027</small></div>
+                        <div class="gantt-header">Fevereiro<br><small class="font-normal text-neutral-300">2027</small></div>
+                        <div class="gantt-header">Março<br><small class="font-normal text-neutral-300">2027</small></div>
+                        <div class="gantt-header">Abril<br><small class="font-normal text-neutral-300">2027</small></div>
+                        <div class="gantt-header">Maio<br><small class="font-normal text-neutral-300">2027</small></div>
+
+                        <!-- Mês 1: Dezembro 2026 -->
+                        <div class="gantt-cell topic-cell">Corrigir NAP</div>
+                        <div class="gantt-cell">
+                            <div class="gantt-bar" onclick="openModal('Corrigir NAP', 'Perfis e diretórios de Google, Facebook, YouTube e listas locais ainda mostram Cia do Panfleto, endereço e telefone diferentes, o que confunde cliente e buscador. A execução será feita através de ficha NAP única aplicada no Facebook, no YouTube, nas categorias do Perfil do Google e em pedidos de correção nos diretórios, como Piracicaba Fácil e Loqal.', 'Dezembro 2026')">
+                                <i class="fa-solid fa-circle-info mr-1.5"></i> Ver detalhes
+                            </div>
+                        </div>
+                        <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+
+                        <div class="gantt-cell topic-cell">Regra de preço</div>
+                        <div class="gantt-cell">
+                            <div class="gantt-bar" onclick="openModal('Regra de preço', 'Sara e Leandro definem a tabela dos 20 itens mais pedidos fora da tabela, começando por calendário de mesa e placa luminosa. A execução será feita através de reunião de uma hora, alçada de desconto escrita e ritual semanal de 15 minutos.', 'Dezembro 2026')">
+                                <i class="fa-solid fa-circle-info mr-1.5"></i> Ver detalhes
+                            </div>
+                        </div>
+                        <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+
+                        <div class="gantt-cell topic-cell">Unificar número</div>
+                        <div class="gantt-cell">
+                            <div class="gantt-bar" onclick="openModal('Unificar número', 'Recurso já existente, o BotConversa, passa a ser o único canal: o contato de Piracicaba hoje se divide entre dois números, e o cliente espera demais. A execução será feita através de aviso de que o número mudou enviado pelo número comum, assistente automático desligado até os roteiros estarem prontos e Perfil do Google renomeado para FIXA MARCA.', 'Dezembro 2026')">
+                                <i class="fa-solid fa-circle-info mr-1.5"></i> Ver detalhes
+                            </div>
+                        </div>
+                        <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+
+                        <!-- Mês 2: Janeiro 2027 -->
+                        <div class="gantt-cell topic-cell highlight-contratar">
+                            <span>Campanhas por produto</span>
+                            <span class="badge-contratar">A contratar</span>
+                        </div>
+                        <div class="gantt-cell"></div>
+                        <div class="gantt-cell">
+                            <div class="gantt-bar bar-contratar" onclick="openModal('Campanhas por produto (A contratar)', 'Campanhas por produto: institucional, adesivos, fachadas e ACM, banners e impressos, com correspondência exata e de frase, negativas e AI Max desligado. A execução será feita com quitação do saldo e rastreio validado em janeiro antes de qualquer clique pago.', 'Janeiro 2027')">
+                                <i class="fa-solid fa-circle-info mr-1.5"></i> Ver detalhes
+                            </div>
+                        </div>
+                        <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+
+                        <div class="gantt-cell topic-cell">Landing page no AR</div>
+                        <div class="gantt-cell"></div>
+                        <div class="gantt-cell">
+                            <div class="gantt-bar" onclick="openModal('Landing page no AR', 'Implementação de Landing Page (TER), a validar com o comercial. A execução será feita através de GTM e GA4 instalados, eventos de clique no WhatsApp e envio do formulário, e troca do link da bio pela nova página.', 'Janeiro 2027')">
+                                <i class="fa-solid fa-circle-info mr-1.5"></i> Ver detalhes
+                            </div>
+                        </div>
+                        <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+
+                        <div class="gantt-cell topic-cell">Follow-up automático</div>
+                        <div class="gantt-cell"></div>
+                        <div class="gantt-cell">
+                            <div class="gantt-bar" onclick="openModal('Follow-up automático', 'BotConversa, já existente, substitui o papel de follow-up. A Sara move orçamentos sem resposta para a etapa Orçamento em aberto, com disparo automático em D+1 e D+2 e dois modelos de mensagem, porque quem orça em dois ou três lugares fecha com quem responde antes. A execução será feita através de etapas, etiquetas e motivo de perda registrado em cada desistência.', 'Janeiro 2027')">
+                                <i class="fa-solid fa-circle-info mr-1.5"></i> Ver detalhes
+                            </div>
+                        </div>
+                        <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+
+                        <!-- Mês 3: Fevereiro 2027 -->
+                        <div class="gantt-cell topic-cell">Script de reativação</div>
+                        <div class="gantt-cell"></div><div class="gantt-cell"></div>
+                        <div class="gantt-cell">
+                            <div class="gantt-bar" onclick="openModal('Script de reativação', 'Luciana recebe um roteiro em janeiro, porque hoje liga sem script e sem consulta rápida de preço. A execução será feita através de script que se identifica logo, com nome, Fixa Marca, antiga Cia do Panfleto e último produto comprado, tabela de consulta rápida e regra de passagem para a Sara.', 'Fevereiro 2027')">
+                                <i class="fa-solid fa-circle-info mr-1.5"></i> Ver detalhes
+                            </div>
+                        </div>
+                        <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+
+                        <!-- Mês 4: Março 2027 -->
+                        <div class="gantt-cell topic-cell">Otimizar Google Ads</div>
+                        <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+                        <div class="gantt-cell">
+                            <div class="gantt-bar" onclick="openModal('Otimizar Google Ads', 'Gestão de mídia paga (EXECUTAR), a validar com o comercial, revisa a conta com a primeira leitura de 30 dias: termos de pesquisa toda semana no primeiro mês e depois a cada 15 dias. A execução será feita através de um gancho testado por campanha, como avaliação, instalação inclusa ou velocidade, e da troca para maximizar conversões só com cerca de 30 leads reais por mês.', 'Março 2027')">
+                                <i class="fa-solid fa-circle-info mr-1.5"></i> Ver detalhes
+                            </div>
+                        </div>
+                        <div class="gantt-cell"></div><div class="gantt-cell"></div>
+
+                        <!-- Mês 5: Abril 2027 -->
+                        <div class="gantt-cell topic-cell">Avaliações no Google</div>
+                        <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+                        <div class="gantt-cell">
+                            <div class="gantt-bar" onclick="openModal('Avaliações no Google', 'O Perfil do Google da Fixa Marca pede avaliação aos clientes que compraram instalação, sem oferecer nada em troca, porque a nota é o argumento mais forte do segmento e ainda não aparece em nenhum anúncio. A execução será feita através de mensagem pelo WhatsApp com o link oficial de avaliação, enviada por quem atendeu o cliente, e publicação semanal de fotos de instalações no perfil. Verificação: avaliações novas por mês e fotos publicadas por semana.', 'Abril 2027')">
+                                <i class="fa-solid fa-circle-info mr-1.5"></i> Ver detalhes
+                            </div>
+                        </div>
+                        <div class="gantt-cell"></div>
+
+                        <!-- Mês 6: Maio 2027 -->
+                        <div class="gantt-cell topic-cell">Leitura do semestre</div>
+                        <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+                        <div class="gantt-cell">
+                            <div class="gantt-bar" onclick="openModal('Leitura do semestre', 'Estruturação Estratégica (SABER) fecha a leitura dos seis meses com orçamentos por dia, tempo até o orçamento, pedidos contra a meta validada, custo por lead por produto e receita por canal. A execução será feita através de relatório do BotConversa e do Gestão Click comparado ao baseline de dezembro, com fonte e período em cada número. Verificação: relatório aprovado pelo Leandro, sem números que não tenham fonte.', 'Maio 2027')">
+                                <i class="fa-solid fa-circle-info mr-1.5"></i> Ver detalhes
+                            </div>
+                        </div>
+
+                        <div class="gantt-cell topic-cell">Manutenção e replanejamento</div>
+                        <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+                        <div class="gantt-cell">
+                            <div class="gantt-bar" onclick="openModal('Manutenção e replanejamento', 'Manutenção de Landing Page (EXECUTAR), a validar com o comercial, mantém o rastreio e a página funcionando, e o plano do próximo ciclo nasce dos números do semestre. A execução será feita através de teste mensal de GTM e formulário, revisão dos termos de pesquisa e decisão por canal entre manter, cortar ou escalar, com critério escrito. Verificação: plano do segundo ciclo com verba definida por canal e critério de expansão registrado.', 'Maio 2027')">
+                                <i class="fa-solid fa-circle-info mr-1.5"></i> Ver detalhes
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         SESSÃO 10: GRAVAÇÕES, APRESENTAÇÕES E MATERIAIS GRÁFICOS (#F4F4F5)
+         ===================================================================== -->
+    <section id="acervo-consultoria" class="bg-[#F4F4F5] py-20 px-4 sm:px-6 lg:px-8 border-b border-neutral-200">
+        <div class="w-full max-w-5xl mx-auto">
+            <div class="bg-white rounded-3xl p-8 sm:p-12 border border-neutral-200 shadow-lg flex flex-col md:flex-row items-center justify-between gap-8 text-center md:text-left">
+                <div class="flex flex-col md:flex-row items-center gap-6">
+                    <div class="w-20 h-20 rounded-2xl bg-brandDark text-brandOrange flex items-center justify-center text-3xl shrink-0 shadow-md">
+                        <i class="fa-solid fa-folder-open"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-widest text-brandOrange block mb-1">Repositório Completo</span>
+                        <h2 class="text-xl sm:text-2xl md:text-3xl font-black text-brandDark leading-snug">
+                            Acesse aqui as gravações, apresentações e materiais gráficos desta consultoria:
+                        </h2>
+                    </div>
+                </div>
+
+                <div class="shrink-0">
+                    <a href="https://drive.google.com/drive/folders/1GVL95cFjfwQe_kNHSIP2PnGN58kBFjjs" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-brandOrange hover:bg-[#e06b00] text-white font-extrabold text-base sm:text-lg shadow-lg shadow-brandOrange/30 hover:shadow-xl hover:-translate-y-0.5 transition-all">
+                        <i class="fa-brands fa-google-drive"></i>
+                        <span>Clique para acessar</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         SESSÃO 11: ENCERRAMENTO / WELCOME TO V4 COMPANY (#0D0D0D)
+         ===================================================================== -->
+    <section class="bg-brandDark text-white py-24 sm:py-32 px-4 sm:px-6 lg:px-8 text-center relative overflow-hidden">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,122,0,0.14)_0,transparent_65%)] pointer-events-none"></div>
+        <div class="w-full max-w-4xl mx-auto relative z-10 space-y-6">
+            <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/5 border border-brandOrange/40 text-brandOrange font-extrabold tracking-widest text-xs sm:text-sm uppercase">
+                <i class="fa-solid fa-handshake"></i>
+                <span>WELCOME TO V4 COMPANY</span>
+            </div>
+
+            <h2 class="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight leading-tight text-white">
+                OBRIGADO POR<br>
+                <span class="text-brandOrange">ABRIR AS PORTAS PARA A V4 COMPANY</span>
+            </h2>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         RODAPÉ COM FUNDO VERMELHO #E50914 E ASSINATURA V4 AO LADO
+         ===================================================================== -->
+    <footer class="bg-[#E50914] text-white py-8 px-4 sm:px-6 lg:px-8 shadow-inner">
+        <div class="w-full max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-4">
+            <span class="text-base sm:text-lg font-bold tracking-wide text-white">
+                Produzido por:
+            </span>
+            <img 
+                src="https://i.imgur.com/SU08Zb0.png" 
+                alt="V4 Silva Anchieta & Co" 
+                onerror="handleImgurFallback(this, 'SU08Zb0', 'V4 Silva Anchieta & Co')"
+                class="h-10 sm:h-12 w-auto object-contain"
+            >
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         MODAL DO GRÁFICO DE GANTT
+         ===================================================================== -->
+    <div class="modal-overlay" id="actionModal" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button type="button" class="absolute top-4 right-5 text-3xl text-neutral-400 hover:text-brandOrange transition-colors leading-none" onclick="forceCloseModal()" aria-label="Fechar">
+                &times;
+            </button>
+            <h3 class="text-2xl font-black text-brandDark border-b-2 border-brandOrange inline-block pb-1.5 mb-4 pr-8" id="modalTitle">
+                Título da Ação
+            </h3>
+            <div class="text-neutral-700 leading-relaxed text-base sm:text-lg mt-2" id="modalDesc">
+                Descrição da ação...
+            </div>
+            <div class="mt-6 pt-4 border-t border-neutral-200 flex items-center gap-2 text-sm font-extrabold text-brandDark" id="modalMeta">
+                Período:
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL LIGHTBOX PARA AMPLIAR IMAGENS DOS ARTEFATOS E FORECAST
+         ===================================================================== -->
+    <div class="modal-overlay" id="imageLightbox" onclick="closeImageModal(event)">
+        <div class="relative max-w-5xl w-full bg-brandDark rounded-2xl p-3 sm:p-5 border border-neutral-700 shadow-2xl" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between pb-3 mb-3 border-b border-neutral-800 px-2">
+                <span id="lightboxCaption" class="text-white font-bold text-sm sm:text-base">Visualização</span>
+                <button type="button" onclick="forceCloseImageModal()" class="w-9 h-9 rounded-full bg-neutral-800 hover:bg-brandOrange text-white flex items-center justify-center text-xl transition-colors" aria-label="Fechar imagem">
+                    &times;
+                </button>
+            </div>
+            <div class="max-h-[80vh] overflow-auto flex items-center justify-center bg-black rounded-xl p-2">
+                <img id="lightboxImg" src="" alt="Imagem Ampliada" class="max-w-full max-h-[76vh] object-contain rounded-lg">
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         SCRIPTS: ANIMAÇÃO DE REDE DO HERO + INTERATIVIDADE DOS MODAIS
+         ===================================================================== -->
+    <script>
+        /* =========================================
+           1. ANIMAÇÃO DE PARTÍCULAS NO FUNDO DA HEADLINE
+           ========================================= */
+        (function initHeroNetwork() {
+            const coresDasBolinhas = ['#FF7A00'];
+            const corDasLinhas = '#FF7A00';
+
+            const heroSection = document.getElementById('hero-section');
+            const canvas = document.getElementById('hero-canvas');
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            let particles = [];
+
+            function resize() {
+                width = canvas.width = heroSection.offsetWidth;
+                height = canvas.height = heroSection.offsetHeight;
+            }
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * width;
+                    this.y = Math.random() * height;
+                    this.vx = (Math.random() - 0.5) * 1.5;
+                    this.vy = (Math.random() - 0.5) * 1.5;
+                    this.size = Math.random() * 3 + 1;
+                    this.color = coresDasBolinhas[Math.floor(Math.random() * coresDasBolinhas.length)];
+                    this.alpha = Math.random() * 0.5 + 0.1;
+                }
+
+                update() {
+                    this.x += this.vx;
+                    this.y += this.vy;
+
+                    if (this.x < 0 || this.x > width) this.vx *= -1;
+                    if (this.y < 0 || this.y > height) this.vy *= -1;
+                }
+
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = this.color;
+                    ctx.globalAlpha = this.alpha;
+                    ctx.fill();
+                }
+            }
+
+            function init() {
+                particles = [];
+                const particleCount = width > 768 ? 150 : 60;
+                for (let i = 0; i < particleCount; i++) {
+                    particles.push(new Particle());
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+
+                particles.forEach((p, index) => {
+                    p.update();
+                    p.draw();
+
+                    for (let j = index + 1; j < particles.length; j++) {
+                        const p2 = particles[j];
+                        const dx = p.x - p2.x;
+                        const dy = p.y - p2.y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+
+                        if (distance < 150) {
+                            ctx.beginPath();
+                            ctx.strokeStyle = corDasLinhas;
+                            ctx.globalAlpha = 1 - (distance / 150);
+                            ctx.lineWidth = 0.5;
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.stroke();
+                        }
+                    }
+                });
+
+                requestAnimationFrame(animate);
+            }
+
+            window.addEventListener('resize', () => {
+                resize();
+                init();
+            });
+
+            window.addEventListener('load', () => {
+                resize();
+                init();
+                animate();
+            });
+        })();
+
+        /* =========================================
+           2. CONTROLE DO MODAL DO GRÁFICO DE GANTT
+           ========================================= */
+        const modal = document.getElementById('actionModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalDesc = document.getElementById('modalDesc');
+        const modalMeta = document.getElementById('modalMeta');
+
+        function openModal(title, description, period) {
+            modalTitle.textContent = title;
+            modalDesc.textContent = description;
+            modalMeta.innerHTML = '<i class="fa-regular fa-calendar-check text-brandOrange"></i> Período estimado: ' + period;
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(event) {
+            if (event.target === modal) {
+                forceCloseModal();
+            }
+        }
+
+        function forceCloseModal() {
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        /* =========================================
+           3. CONTROLE DO LIGHTBOX DE IMAGENS
+           ========================================= */
+        const imageLightbox = document.getElementById('imageLightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+        const lightboxCaption = document.getElementById('lightboxCaption');
+
+        function openImageModal(src, caption) {
+            lightboxImg.src = src;
+            lightboxCaption.textContent = caption;
+            imageLightbox.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeImageModal(event) {
+            if (event.target === imageLightbox) {
+                forceCloseImageModal();
+            }
+        }
+
+        function forceCloseImageModal() {
+            imageLightbox.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Fecha qualquer modal ativo ao pressionar ESC
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                forceCloseModal();
+                forceCloseImageModal();
+            }
+        });
+    </script>
+</body>
+</html>
